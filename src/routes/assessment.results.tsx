@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Info } from "lucide-react";
 import { SKILL_LABELS } from "@/data/assessment";
 import { loadResults } from "@/lib/assessment-storage";
+import { useAuth } from "@/hooks/use-auth";
+import { useProgress } from "@/lib/progress-store";
 import { recommendLessons, strengthsAndWeaknesses, type AssessmentResult } from "@/lib/assessment-scoring";
 
 export const Route = createFileRoute("/assessment/results")({
@@ -20,16 +22,20 @@ export const Route = createFileRoute("/assessment/results")({
 const fmt = (iso: string) => new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
 
 function ResultsPage() {
-  const [results, setResults] = useState<AssessmentResult[] | null>(null);
+  const { user, loading } = useAuth();
+  const { data, mode, error } = useProgress();
+  const [device, setDevice] = useState<AssessmentResult[] | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
-  useEffect(() => setResults(loadResults()), []);
+  useEffect(() => setDevice(loadResults()), []);
+  const results: (AssessmentResult & { source?: string })[] | null = loading || mode === "loading" ? null : user ? (data?.attempts ?? null) : device;
 
+  if (error) return <div className="mx-auto max-w-3xl px-4 py-10 text-destructive" role="alert">{error}</div>;
   if (results === null) return <div className="mx-auto max-w-3xl px-4 py-10 text-muted-foreground">Memuat...</div>;
   if (results.length === 0)
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
         <h1 className="font-display text-4xl text-foreground">Belum ada hasil</h1>
-        <p className="mt-2 text-muted-foreground">Kamu belum menyelesaikan tes penempatan di perangkat ini.</p>
+        <p className="mt-2 text-muted-foreground">{user ? "Belum ada hasil tes di akunmu." : "Kamu belum masuk dan belum ada hasil tes di perangkat ini."}</p>
         <Link to="/assessment" className="btn-primary mt-6">Mulai tes</Link>
       </div>
     );
@@ -41,7 +47,14 @@ function ResultsPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
+      {!user && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-accent px-4 py-3 text-sm text-accent-foreground">
+          <span>Hasil ini hanya tersimpan di perangkat ini. Masuk untuk menyimpan progres ke akunmu.</span>
+          <Link to="/auth" className="btn-primary">Masuk</Link>
+        </div>
+      )}
       <span className="chip">{r.isBaseline ? "Hasil Awal (baseline)" : "Tes ulang"}</span>
+      {r.source === "device_import" && <span className="ml-2 text-xs text-muted-foreground">dipindahkan dari perangkat</span>}
       <h1 className="mt-3 font-display text-4xl text-foreground">Hasil Tes Penempatan</h1>
       <p className="mt-1 text-sm text-muted-foreground">{fmt(r.completedAt)} · Versi tes {r.version} · {r.questionsAnswered} dari 25 soal dijawab</p>
 
@@ -103,7 +116,7 @@ function ResultsPage() {
         <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
         <div className="space-y-2">
           <p><strong className="text-foreground">Cara level ditentukan:</strong> Setiap keterampilan punya soal untuk level A1, A2, B1, B2, dan C1. Sebuah level dianggap lulus jika minimal setengah soal di level itu benar. Perkiraanmu adalah level tertinggi yang lulus secara berurutan mulai dari A1. Jika A1 belum lulus, hasilnya "Pra-A1". Soal kosong dihitung salah.</p>
-          <p>Ini hanya <strong className="text-foreground">perkiraan sementara</strong> dari tes singkat dan bukan sertifikat CEFR resmi. Hasil disimpan hanya di browser perangkat ini (bukan di cloud).</p>
+          <p>Ini hanya <strong className="text-foreground">perkiraan sementara</strong> dari tes singkat dan bukan sertifikat CEFR resmi. {user ? "Hasil tersimpan di akunmu; hasil awal tidak bisa diubah, dan setiap tes ulang disimpan terpisah." : "Hasil disimpan hanya di browser perangkat ini (bukan di cloud)."}</p>
         </div>
       </div>
 

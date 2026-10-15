@@ -5,6 +5,11 @@ import { ALL_QUESTIONS, SECTIONS, SKILL_LABELS, type Question } from "@/data/ass
 import { SpeakButton } from "@/components/SpeakButton";
 import { saveSubmittedAttempt } from "@/lib/assessment-storage";
 import type { Answers } from "@/lib/assessment-scoring";
+import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/use-auth";
+import { submitAssessment } from "@/lib/student.functions";
+import { STUDENT_KEY } from "@/lib/progress-store";
 
 export const Route = createFileRoute("/assessment/take")({
   head: () => ({
@@ -27,16 +32,31 @@ function TestPage() {
   const [answers, setAnswers] = useState<Answers>({});
   const [recorded, setRecorded] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { user } = useAuth();
+  const submitFn = useServerFn(submitAssessment);
+  const qc = useQueryClient();
   const reviewing = idx === TOTAL;
   const q = ALL_QUESTIONS[idx];
   const unanswered = ALL_QUESTIONS.filter((x) => isMc(x) && answers[x.id] === undefined);
 
-  function submit() {
+  async function submit() {
+    setError("");
+    const clean = Object.fromEntries(Object.entries(answers).filter(([, v]) => v !== undefined)) as Record<string, number>;
+    if (Object.keys(clean).length === 0) return setError("Belum ada soal yang dijawab.");
+    setBusy(true);
     try {
-      saveSubmittedAttempt(answers, true);
+      if (user) {
+        await submitFn({ data: { answers: clean } });
+        await qc.invalidateQueries({ queryKey: STUDENT_KEY });
+      } else {
+        saveSubmittedAttempt(answers, true);
+      }
       navigate({ to: "/assessment/results" });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal menyimpan hasil.");
+      setError(e instanceof Error ? e.message : "Gagal menyimpan hasil. Jawabanmu masih ada — coba kirim lagi.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -88,7 +108,8 @@ function TestPage() {
             </p>
           )}
           {error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}
-          <button className="btn-primary mt-6" onClick={submit}>Kirim jawaban & lihat hasil</button>
+          {!user && <p className="mt-4 text-sm text-muted-foreground">Kamu belum masuk: hasil akan disimpan di perangkat ini saja, dan bisa dipindahkan ke akun setelah masuk.</p>}
+          <button className="btn-primary mt-6" onClick={submit} disabled={busy}>{busy ? "Menyimpan..." : "Kirim jawaban & lihat hasil"}</button>
         </section>
       ) : q && isMc(q) && "options" in q ? (
         <section className="card mt-6">
