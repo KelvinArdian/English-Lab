@@ -10,11 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AssessmentRouteImport } from './routes/assessment'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as VocabularyRouteImport } from './routes/vocabulary'
 import { Route as WordOfTheDayRouteImport } from './routes/word-of-the-day'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AssessmentIndexRouteImport } from './routes/assessment.index'
 import { Route as AssessmentResultsRouteImport } from './routes/assessment.results'
 import { Route as AssessmentTakeRouteImport } from './routes/assessment.take'
@@ -24,9 +28,18 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssessmentRoute = AssessmentRouteImport.update({
   id: '/assessment',
   path: '/assessment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PracticeRoute = PracticeRouteImport.update({
@@ -39,6 +52,11 @@ const ProgressRoute = ProgressRouteImport.update({
   path: '/progress',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VocabularyRoute = VocabularyRouteImport.update({
   id: '/vocabulary',
   path: '/vocabulary',
@@ -48,6 +66,11 @@ const WordOfTheDayRoute = WordOfTheDayRouteImport.update({
   id: '/word-of-the-day',
   path: '/word-of-the-day',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AssessmentIndexRoute = AssessmentIndexRouteImport.update({
   id: '/',
@@ -68,20 +91,26 @@ const AssessmentTakeRoute = AssessmentTakeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assessment': typeof AssessmentRouteWithChildren
+  '/auth': typeof AuthRoute
   '/practice': typeof PracticeRoute
   '/progress': typeof ProgressRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/vocabulary': typeof VocabularyRoute
   '/word-of-the-day': typeof WordOfTheDayRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/assessment/results': typeof AssessmentResultsRoute
   '/assessment/take': typeof AssessmentTakeRoute
   '/assessment/': typeof AssessmentIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/practice': typeof PracticeRoute
   '/progress': typeof ProgressRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/vocabulary': typeof VocabularyRoute
   '/word-of-the-day': typeof WordOfTheDayRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/assessment/results': typeof AssessmentResultsRoute
   '/assessment/take': typeof AssessmentTakeRoute
   '/assessment': typeof AssessmentIndexRoute
@@ -89,11 +118,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/assessment': typeof AssessmentRouteWithChildren
+  '/auth': typeof AuthRoute
   '/practice': typeof PracticeRoute
   '/progress': typeof ProgressRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/vocabulary': typeof VocabularyRoute
   '/word-of-the-day': typeof WordOfTheDayRoute
+  '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/assessment/results': typeof AssessmentResultsRoute
   '/assessment/take': typeof AssessmentTakeRoute
   '/assessment/': typeof AssessmentIndexRoute
@@ -103,31 +136,41 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/assessment'
+    | '/auth'
     | '/practice'
     | '/progress'
+    | '/reset-password'
     | '/vocabulary'
     | '/word-of-the-day'
+    | '/profile'
     | '/assessment/results'
     | '/assessment/take'
     | '/assessment/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/practice'
     | '/progress'
+    | '/reset-password'
     | '/vocabulary'
     | '/word-of-the-day'
+    | '/profile'
     | '/assessment/results'
     | '/assessment/take'
     | '/assessment'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/assessment'
+    | '/auth'
     | '/practice'
     | '/progress'
+    | '/reset-password'
     | '/vocabulary'
     | '/word-of-the-day'
+    | '/_authenticated/profile'
     | '/assessment/results'
     | '/assessment/take'
     | '/assessment/'
@@ -135,9 +178,12 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AssessmentRoute: typeof AssessmentRouteWithChildren
+  AuthRoute: typeof AuthRoute
   PracticeRoute: typeof PracticeRoute
   ProgressRoute: typeof ProgressRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   VocabularyRoute: typeof VocabularyRoute
   WordOfTheDayRoute: typeof WordOfTheDayRoute
 }
@@ -151,11 +197,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assessment': {
       id: '/assessment'
       path: '/assessment'
       fullPath: '/assessment'
       preLoaderRoute: typeof AssessmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/practice': {
@@ -172,6 +232,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vocabulary': {
       id: '/vocabulary'
       path: '/vocabulary'
@@ -185,6 +252,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/word-of-the-day'
       preLoaderRoute: typeof WordOfTheDayRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/profile': {
+      id: '/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/assessment/': {
       id: '/assessment/'
@@ -210,6 +284,17 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 interface AssessmentRouteChildren {
   AssessmentResultsRoute: typeof AssessmentResultsRoute
   AssessmentTakeRoute: typeof AssessmentTakeRoute
@@ -228,9 +313,12 @@ const AssessmentRouteWithChildren = AssessmentRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AssessmentRoute: AssessmentRouteWithChildren,
+  AuthRoute: AuthRoute,
   PracticeRoute: PracticeRoute,
   ProgressRoute: ProgressRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   VocabularyRoute: VocabularyRoute,
   WordOfTheDayRoute: WordOfTheDayRoute,
 }

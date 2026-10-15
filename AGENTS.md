@@ -12,3 +12,6 @@
 ## Rules
 - Placement assessment: questions/answer keys in src/data/assessment.ts, pure scoring in src/lib/assessment-scoring.ts, device storage in src/lib/assessment-storage.ts — keeps scoring testable and storage swappable for a database later.
 - Never name route files *.test.tsx — vitest picks them up as test files.
+- Student data lives in Lovable Cloud; all reads/writes go through src/lib/student.functions.ts (requireSupabaseAuth + zod schemas in src/lib/student-schemas.ts) — keeps validation and server-side scoring in one place.
+- progress-store uses account data when signed in and in-memory guest state when signed out — public pages keep working without an account.
+- assessment_attempts is append-only; the DB trigger sets is_baseline on a student's first row and blocks changing/deleting it — baseline integrity doesn't depend on client code.

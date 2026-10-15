@@ -15,7 +15,8 @@ export const Route = createFileRoute("/progress")({
 });
 
 function ProgressPage() {
-  const { reviewed, completedLessons, sessions } = useProgress();
+  const { reviewed, completedLessons, sessions, mode, error } = useProgress();
+  if (mode === "loading") return <div className="mx-auto max-w-4xl px-4 py-10 text-muted-foreground">Memuat progres...</div>;
   const stats = [
     { label: "Pelajaran selesai", value: `${completedLessons.size}/${LESSONS.length}` },
     { label: "Kata dipelajari", value: `${reviewed.size}/${VOCABULARY.length}` },
@@ -24,9 +25,15 @@ function ProgressPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="font-display text-4xl text-foreground">Progres Belajar</h1>
-      <p className="mt-2 rounded-xl bg-accent px-4 py-3 text-sm text-accent-foreground">
-        Data di bawah berasal dari aktivitasmu di sesi ini saja dan akan hilang jika halaman dimuat ulang. Penyimpanan akun belum tersedia.
-      </p>
+      {mode === "guest" ? (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-accent px-4 py-3 text-sm text-accent-foreground">
+          <span>Kamu belum masuk. Data di bawah hanya dari kunjungan ini dan hilang jika halaman dimuat ulang. Masuk untuk menyimpan progres.</span>
+          <Link to="/auth" className="btn-primary">Masuk</Link>
+        </div>
+      ) : (
+        <p className="mt-2 text-sm text-muted-foreground">Data tersimpan di akunmu.</p>
+      )}
+      {error && <p className="mt-3 rounded-xl bg-destructive/10 p-3 text-sm text-destructive" role="alert">{error}</p>}
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {stats.map((s) => (
@@ -68,7 +75,7 @@ function ProgressPage() {
             {sessions.map((s) => (
               <li key={s.id} className="flex justify-between py-2 text-sm">
                 <span className="font-semibold text-foreground" lang="en">{s.word}</span>
-                <span className="text-muted-foreground">{s.durationSec} detik · {s.at.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}</span>
+                <span className="text-muted-foreground">{s.durationSec} detik · {s.at.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}</span>
               </li>
             ))}
           </ul>

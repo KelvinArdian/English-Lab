@@ -11,6 +11,9 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { ProgressProvider } from "../lib/progress-store";
+import { AuthProvider } from "../hooks/use-auth";
+import { AccountBanners } from "../components/AccountBanners";
+import { Toaster } from "../components/ui/sonner";
 import { SiteHeader } from "../components/SiteHeader";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -123,13 +126,17 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <AuthProvider>
       <ProgressProvider>
         <SiteHeader />
+        <AccountBanners />
         <main>
           <Outlet />
         </main>
-        <footer className="mt-16 border-t py-6 text-center text-sm text-muted-foreground">PronounceUp · Prototipe awal</footer>
+        <footer className="mt-16 border-t py-6 text-center text-sm text-muted-foreground">PronounceUp · Prototipe awal · Kosakata &amp; pelajaran adalah konten contoh</footer>
+        <Toaster />
       </ProgressProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

@@ -53,3 +53,12 @@ export function saveSubmittedAttempt(
   }
   return { result, persisted };
 }
+
+/** Remove device-only results after they were moved into an account. */
+export function clearDeviceResults(storage: Pick<Storage, "removeItem"> | null = (typeof window !== "undefined" ? window.localStorage : null)) {
+  try {
+    storage?.removeItem(STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
