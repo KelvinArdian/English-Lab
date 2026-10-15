@@ -99,15 +99,13 @@
   }
 }
 
-@layer components {
-  .card { @apply rounded-2xl border bg-card p-6 text-card-foreground; box-shadow: var(--shadow-card); }
-  .chip { @apply inline-block rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-secondary-foreground; }
-  .btn-base { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70; }
-  .btn-primary { @apply btn-base bg-primary text-primary-foreground hover:bg-primary/90; }
-  .btn-outline { @apply btn-base border-2 border-primary text-primary hover:bg-secondary; }
-  .btn-soft { @apply btn-base bg-secondary text-secondary-foreground hover:bg-accent; }
-  .btn-done { @apply btn-base bg-primary/15 text-primary; }
-  .btn-danger { @apply btn-base bg-destructive text-destructive-foreground hover:bg-destructive/90; }
-  .nav-link { @apply rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground; }
-  .nav-link-active { @apply bg-secondary text-secondary-foreground; }
-}
+@utility card { @apply rounded-2xl border bg-card p-6 text-card-foreground; box-shadow: var(--shadow-card); }
+@utility chip { @apply inline-block rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-secondary-foreground; }
+@utility btn-base { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70; }
+@utility btn-primary { @apply btn-base bg-primary text-primary-foreground hover:bg-primary/90; }
+@utility btn-outline { @apply btn-base border-2 border-primary text-primary hover:bg-secondary; }
+@utility btn-soft { @apply btn-base bg-secondary text-secondary-foreground hover:bg-accent; }
+@utility btn-done { @apply btn-base bg-primary/15 text-primary; }
+@utility btn-danger { @apply btn-base bg-destructive text-destructive-foreground hover:bg-destructive/90; }
+@utility nav-link { @apply rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground; }
+@utility nav-link-active { @apply bg-secondary text-secondary-foreground; }
