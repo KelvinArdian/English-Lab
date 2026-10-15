@@ -14,7 +14,162 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      assessment_attempts: {
+        Row: {
+          completed_at: string
+          created_at: string
+          id: string
+          is_baseline: boolean
+          questions_answered: number
+          skills: Json
+          source: string
+          unassessed: Json
+          user_id: string
+          version: string
+        }
+        Insert: {
+          completed_at?: string
+          created_at?: string
+          id?: string
+          is_baseline?: boolean
+          questions_answered: number
+          skills: Json
+          source?: string
+          unassessed?: Json
+          user_id?: string
+          version: string
+        }
+        Update: {
+          completed_at?: string
+          created_at?: string
+          id?: string
+          is_baseline?: boolean
+          questions_answered?: number
+          skills?: Json
+          source?: string
+          unassessed?: Json
+          user_id?: string
+          version?: string
+        }
+        Relationships: []
+      }
+      learning_goals: {
+        Row: {
+          created_at: string
+          goal_key: string
+          id: string
+          note: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          goal_key: string
+          id?: string
+          note?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          goal_key?: string
+          id?: string
+          note?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      lesson_completions: {
+        Row: {
+          completed_at: string
+          id: string
+          lesson_id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          id?: string
+          lesson_id: string
+          user_id?: string
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          lesson_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      practice_sessions: {
+        Row: {
+          created_at: string
+          duration_sec: number
+          id: string
+          user_id: string
+          word: string
+          word_id: string
+        }
+        Insert: {
+          created_at?: string
+          duration_sec: number
+          id?: string
+          user_id?: string
+          word: string
+          word_id: string
+        }
+        Update: {
+          created_at?: string
+          duration_sec?: number
+          id?: string
+          user_id?: string
+          word?: string
+          word_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+          level_self: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id: string
+          level_self?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          level_self?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reviewed_words: {
+        Row: {
+          id: string
+          reviewed_at: string
+          user_id: string
+          word_id: string
+        }
+        Insert: {
+          id?: string
+          reviewed_at?: string
+          user_id?: string
+          word_id: string
+        }
+        Update: {
+          id?: string
+          reviewed_at?: string
+          user_id?: string
+          word_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
