@@ -5,11 +5,11 @@ import { VOCABULARY, getWord } from "@/data/vocabulary";
 import { SpeakButton } from "@/components/SpeakButton";
 import { useProgress } from "@/lib/progress-store";
 
-type Search = { word?: string };
+type Search = { word?: string | undefined };
 
 export const Route = createFileRoute("/practice")({
   validateSearch: (s: Record<string, unknown>): Search => ({
-    word: typeof s.word === "string" ? s.word : undefined,
+    word: typeof s["word"] === "string" ? s["word"] : undefined,
   }),
   head: () => ({
     meta: [
