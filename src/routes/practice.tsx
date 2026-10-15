@@ -27,7 +27,7 @@ type Status = "idle" | "requesting" | "recording" | "done" | "error";
 function PracticePage() {
   const { word: wordParam } = Route.useSearch();
   const navigate = useNavigate({ from: "/practice" });
-  const word = (wordParam && getWord(wordParam)) || VOCABULARY[0];
+  const word = (wordParam ? getWord(wordParam) : undefined) ?? VOCABULARY[0]!;
   const { addSession } = useProgress();
 
   const [status, setStatus] = useState<Status>("idle");

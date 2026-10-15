@@ -41,5 +41,5 @@ export function getWord(id: string) {
 /** Deterministic word for a given date (same word for everyone on the same day). */
 export function wordOfTheDay(date: Date): Word {
   const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
-  return VOCABULARY[day % VOCABULARY.length];
+  return VOCABULARY[day % VOCABULARY.length]!;
 }
