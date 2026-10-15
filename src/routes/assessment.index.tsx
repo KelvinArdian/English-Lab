@@ -45,7 +45,7 @@ function Welcome() {
         </p>
       </div>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link to="/assessment/test" className="btn-primary"><ClipboardCheck className="h-4 w-4" /> {count ? "Ulangi tes" : "Mulai tes"}</Link>
+        <Link to="/assessment/take" className="btn-primary"><ClipboardCheck className="h-4 w-4" /> {count ? "Ulangi tes" : "Mulai tes"}</Link>
         {count > 0 && <Link to="/assessment/results" className="btn-outline">Lihat hasil ({count})</Link>}
       </div>
     </div>

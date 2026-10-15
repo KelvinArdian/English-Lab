@@ -6,7 +6,7 @@ import { SpeakButton } from "@/components/SpeakButton";
 import { saveSubmittedAttempt } from "@/lib/assessment-storage";
 import type { Answers } from "@/lib/assessment-scoring";
 
-export const Route = createFileRoute("/assessment/test")({
+export const Route = createFileRoute("/assessment/take")({
   head: () => ({
     meta: [
       { title: "Mengerjakan Tes Penempatan — PronounceUp" },

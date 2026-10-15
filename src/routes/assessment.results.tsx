@@ -118,7 +118,7 @@ function ResultsPage() {
           </li>
         ))}
       </ul>
-      <Link to="/assessment/test" className="btn-primary mt-6">Ulangi tes</Link>
+      <Link to="/assessment/take" className="btn-primary mt-6">Ulangi tes</Link>
     </div>
   );
 }
