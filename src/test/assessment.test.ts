@@ -51,7 +51,7 @@ describe("baseline persistence", () => {
   });
   it("first attempt is baseline; retake is appended without overwriting", () => {
     const store = mem();
-    const first = saveSubmittedAttempt(allWrong.v1 !== undefined ? { v1: 1 } : {}, true, store, new Date("2026-01-01")).result;
+    const first = saveSubmittedAttempt({ v1: 1 }, true, store, new Date("2026-01-01")).result;
     saveSubmittedAttempt(allCorrect, true, store, new Date("2026-02-01"));
     const all = loadResults(store);
     expect(all).toHaveLength(2);

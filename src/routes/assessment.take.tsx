@@ -124,7 +124,7 @@ function TestPage() {
   );
 }
 
-function SpeakingCard({ q, url, onRecorded }: { q: Question; url?: string; onRecorded: (u: string) => void }) {
+function SpeakingCard({ q, url, onRecorded }: { q: Question; url?: string | undefined; onRecorded: (u: string) => void }) {
   const [state, setState] = useState<"idle" | "recording" | "error">("idle");
   const rec = useRef<MediaRecorder | null>(null);
   useEffect(() => () => { if (rec.current?.state === "recording") rec.current.stop(); }, []);
