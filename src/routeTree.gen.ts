@@ -17,7 +17,7 @@ import { Route as VocabularyRouteImport } from './routes/vocabulary'
 import { Route as WordOfTheDayRouteImport } from './routes/word-of-the-day'
 import { Route as AssessmentIndexRouteImport } from './routes/assessment.index'
 import { Route as AssessmentResultsRouteImport } from './routes/assessment.results'
-import { Route as AssessmentTestRouteImport } from './routes/assessment.test'
+import { Route as AssessmentTakeRouteImport } from './routes/assessment.take'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -59,9 +59,9 @@ const AssessmentResultsRoute = AssessmentResultsRouteImport.update({
   path: '/results',
   getParentRoute: () => AssessmentRoute,
 } as any)
-const AssessmentTestRoute = AssessmentTestRouteImport.update({
-  id: '/test',
-  path: '/test',
+const AssessmentTakeRoute = AssessmentTakeRouteImport.update({
+  id: '/take',
+  path: '/take',
   getParentRoute: () => AssessmentRoute,
 } as any)
 
@@ -73,7 +73,7 @@ export interface FileRoutesByFullPath {
   '/vocabulary': typeof VocabularyRoute
   '/word-of-the-day': typeof WordOfTheDayRoute
   '/assessment/results': typeof AssessmentResultsRoute
-  '/assessment/test': typeof AssessmentTestRoute
+  '/assessment/take': typeof AssessmentTakeRoute
   '/assessment/': typeof AssessmentIndexRoute
 }
 export interface FileRoutesByTo {
@@ -83,7 +83,7 @@ export interface FileRoutesByTo {
   '/vocabulary': typeof VocabularyRoute
   '/word-of-the-day': typeof WordOfTheDayRoute
   '/assessment/results': typeof AssessmentResultsRoute
-  '/assessment/test': typeof AssessmentTestRoute
+  '/assessment/take': typeof AssessmentTakeRoute
   '/assessment': typeof AssessmentIndexRoute
 }
 export interface FileRoutesById {
@@ -95,7 +95,7 @@ export interface FileRoutesById {
   '/vocabulary': typeof VocabularyRoute
   '/word-of-the-day': typeof WordOfTheDayRoute
   '/assessment/results': typeof AssessmentResultsRoute
-  '/assessment/test': typeof AssessmentTestRoute
+  '/assessment/take': typeof AssessmentTakeRoute
   '/assessment/': typeof AssessmentIndexRoute
 }
 export interface FileRouteTypes {
@@ -108,7 +108,7 @@ export interface FileRouteTypes {
     | '/vocabulary'
     | '/word-of-the-day'
     | '/assessment/results'
-    | '/assessment/test'
+    | '/assessment/take'
     | '/assessment/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -118,7 +118,7 @@ export interface FileRouteTypes {
     | '/vocabulary'
     | '/word-of-the-day'
     | '/assessment/results'
-    | '/assessment/test'
+    | '/assessment/take'
     | '/assessment'
   id:
     | '__root__'
@@ -129,7 +129,7 @@ export interface FileRouteTypes {
     | '/vocabulary'
     | '/word-of-the-day'
     | '/assessment/results'
-    | '/assessment/test'
+    | '/assessment/take'
     | '/assessment/'
   fileRoutesById: FileRoutesById
 }
@@ -200,11 +200,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssessmentResultsRouteImport
       parentRoute: typeof AssessmentRoute
     }
-    '/assessment/test': {
-      id: '/assessment/test'
-      path: '/test'
-      fullPath: '/assessment/test'
-      preLoaderRoute: typeof AssessmentTestRouteImport
+    '/assessment/take': {
+      id: '/assessment/take'
+      path: '/take'
+      fullPath: '/assessment/take'
+      preLoaderRoute: typeof AssessmentTakeRouteImport
       parentRoute: typeof AssessmentRoute
     }
   }
@@ -212,13 +212,13 @@ declare module '@tanstack/react-router' {
 
 interface AssessmentRouteChildren {
   AssessmentResultsRoute: typeof AssessmentResultsRoute
-  AssessmentTestRoute: typeof AssessmentTestRoute
+  AssessmentTakeRoute: typeof AssessmentTakeRoute
   AssessmentIndexRoute: typeof AssessmentIndexRoute
 }
 
 const AssessmentRouteChildren: AssessmentRouteChildren = {
   AssessmentResultsRoute: AssessmentResultsRoute,
-  AssessmentTestRoute: AssessmentTestRoute,
+  AssessmentTakeRoute: AssessmentTakeRoute,
   AssessmentIndexRoute: AssessmentIndexRoute,
 }
 
