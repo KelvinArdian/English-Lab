@@ -8,6 +8,7 @@ const NAV = [
   { to: "/practice", label: "Latihan" },
   { to: "/word-of-the-day", label: "Kata Hari Ini" },
   { to: "/progress", label: "Progres" },
+  { to: "/assessment", label: "Tes Penempatan" },
 ] as const;
 
 export function SiteHeader() {
