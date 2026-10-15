@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ClipboardCheck, Info } from "lucide-react";
 import { loadResults } from "@/lib/assessment-storage";
+import { useAuth } from "@/hooks/use-auth";
+import { useProgress } from "@/lib/progress-store";
 
 export const Route = createFileRoute("/assessment/")({
   head: () => ({
@@ -16,8 +18,11 @@ export const Route = createFileRoute("/assessment/")({
 });
 
 function Welcome() {
-  const [count, setCount] = useState(0);
-  useEffect(() => setCount(loadResults().length), []);
+  const [deviceCount, setDeviceCount] = useState(0);
+  const { user } = useAuth();
+  const { data } = useProgress();
+  useEffect(() => setDeviceCount(loadResults().length), []);
+  const count = user ? (data?.attempts.length ?? 0) : deviceCount;
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <span className="chip">Tes Penempatan</span>
@@ -40,8 +45,7 @@ function Welcome() {
       <div className="mt-6 flex gap-3 rounded-2xl border bg-muted p-4 text-sm text-muted-foreground">
         <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
         <p>
-          Hasil tes singkat ini hanya <strong className="text-foreground">perkiraan sementara</strong>, bukan sertifikat CEFR resmi. Hasil disimpan
-          <strong className="text-foreground"> hanya di browser perangkat ini</strong> — tidak di cloud, tidak pindah ke perangkat lain, dan hilang jika data browser dihapus.
+          Hasil tes singkat ini hanya <strong className="text-foreground">perkiraan sementara</strong>, bukan sertifikat CEFR resmi. {user ? <>Hasilmu <strong className="text-foreground">tersimpan di akunmu</strong>.</> : <>Kamu belum masuk, jadi hasil disimpan <strong className="text-foreground">hanya di browser perangkat ini</strong>. Masuk agar hasil tersimpan di akun.</>}
         </p>
       </div>
       <div className="mt-8 flex flex-wrap gap-3">
