@@ -1,0 +1,176 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Mic, Square, AlertTriangle } from "lucide-react";
+import { ALL_QUESTIONS, SECTIONS, SKILL_LABELS, type Question } from "@/data/assessment";
+import { SpeakButton } from "@/components/SpeakButton";
+import { saveSubmittedAttempt } from "@/lib/assessment-storage";
+import type { Answers } from "@/lib/assessment-scoring";
+
+export const Route = createFileRoute("/assessment/take")({
+  head: () => ({
+    meta: [
+      { title: "Mengerjakan Tes Penempatan — PronounceUp" },
+      { name: "description", content: "Kerjakan tes penempatan kosakata, tata bahasa, mendengarkan, dan berbicara." },
+      { property: "og:title", content: "Mengerjakan Tes Penempatan — PronounceUp" },
+      { property: "og:description", content: "Tes penempatan bahasa Inggris untuk pelajar Indonesia." },
+    ],
+  }),
+  component: TestPage,
+});
+
+const TOTAL = ALL_QUESTIONS.length;
+const isMc = (q: Question) => q.skill !== "speaking";
+
+function TestPage() {
+  const navigate = useNavigate();
+  const [idx, setIdx] = useState(0); // TOTAL = review screen
+  const [answers, setAnswers] = useState<Answers>({});
+  const [recorded, setRecorded] = useState<Record<string, string>>({});
+  const [error, setError] = useState("");
+  const reviewing = idx === TOTAL;
+  const q = ALL_QUESTIONS[idx];
+  const unanswered = ALL_QUESTIONS.filter((x) => isMc(x) && answers[x.id] === undefined);
+
+  function submit() {
+    try {
+      saveSubmittedAttempt(answers, true);
+      navigate({ to: "/assessment/results" });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal menyimpan hasil.");
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8">
+      <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <span>{reviewing ? "Periksa jawaban" : `Soal ${idx + 1} dari ${TOTAL}`}</span>
+        <span>{Object.keys(answers).length} terjawab</span>
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={TOTAL} aria-valuenow={idx}>
+        <div className="h-full bg-primary transition-all" style={{ width: `${(idx / TOTAL) * 100}%` }} />
+      </div>
+      <nav className="mt-4 flex flex-wrap gap-2" aria-label="Bagian tes">
+        {SECTIONS.map((s) => {
+          const start = ALL_QUESTIONS.indexOf(s.questions[0]!);
+          const active = q?.skill === s.skill;
+          return (
+            <button key={s.skill} className={active ? "nav-link nav-link-active" : "nav-link"} onClick={() => setIdx(start)}>
+              {SKILL_LABELS[s.skill]}
+            </button>
+          );
+        })}
+        <button className={reviewing ? "nav-link nav-link-active" : "nav-link"} onClick={() => setIdx(TOTAL)}>Periksa & kirim</button>
+      </nav>
+
+      {reviewing ? (
+        <section className="card mt-6">
+          <h1 className="font-display text-3xl text-foreground">Periksa sebelum mengirim</h1>
+          {SECTIONS.filter((s) => s.skill !== "speaking").map((s) => (
+            <div key={s.skill} className="mt-4">
+              <h2 className="font-semibold text-foreground">{SKILL_LABELS[s.skill]}</h2>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {s.questions.map((x) => {
+                  const i = ALL_QUESTIONS.indexOf(x);
+                  const done = answers[x.id] !== undefined;
+                  return (
+                    <button key={x.id} onClick={() => setIdx(i)} className={done ? "btn-done px-3 py-1" : "btn-outline px-3 py-1"} aria-label={`Soal ${i + 1} ${done ? "terjawab" : "belum dijawab"}`}>
+                      {i + 1}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          <p className="mt-4 text-sm text-muted-foreground">Berbicara: {Object.keys(recorded).length} dari 3 direkam (tidak dinilai).</p>
+          {unanswered.length > 0 && (
+            <p className="mt-4 flex gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+              <AlertTriangle className="h-4 w-4 shrink-0" /> {unanswered.length} soal belum dijawab dan akan dihitung salah.
+            </p>
+          )}
+          {error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}
+          <button className="btn-primary mt-6" onClick={submit}>Kirim jawaban & lihat hasil</button>
+        </section>
+      ) : q && isMc(q) && "options" in q ? (
+        <section className="card mt-6">
+          <span className="chip">{SKILL_LABELS[q.skill]}</span>
+          {q.audioText && (
+            <div className="mt-4">
+              <p className="text-sm text-muted-foreground">Dengarkan audio (boleh diulang), lalu jawab pertanyaannya.</p>
+              <div className="mt-2"><SpeakButton text={q.audioText} label="Putar audio" /></div>
+            </div>
+          )}
+          <h1 className="mt-4 text-xl font-semibold text-foreground" lang="en">{q.prompt}</h1>
+          <fieldset className="mt-4 grid gap-2">
+            <legend className="sr-only">Pilihan jawaban</legend>
+            {q.options.map((o, i) => (
+              <label key={o} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 ${answers[q.id] === i ? "border-primary bg-secondary" : "bg-card hover:bg-muted"}`}>
+                <input type="radio" name={q.id} checked={answers[q.id] === i} onChange={() => setAnswers({ ...answers, [q.id]: i })} className="accent-primary" />
+                <span lang="en" className="text-foreground">{o}</span>
+              </label>
+            ))}
+          </fieldset>
+        </section>
+      ) : q ? (
+        <SpeakingCard key={q.id} q={q} url={recorded[q.id]} onRecorded={(u) => setRecorded({ ...recorded, [q.id]: u })} />
+      ) : null}
+
+      {!reviewing && (
+        <div className="mt-6 flex justify-between">
+          <button className="btn-soft" onClick={() => setIdx(idx - 1)} disabled={idx === 0}><ChevronLeft className="h-4 w-4" /> Sebelumnya</button>
+          <button className="btn-primary" onClick={() => setIdx(idx + 1)}>{idx === TOTAL - 1 ? "Periksa jawaban" : "Berikutnya"} <ChevronRight className="h-4 w-4" /></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SpeakingCard({ q, url, onRecorded }: { q: Question; url?: string | undefined; onRecorded: (u: string) => void }) {
+  const [state, setState] = useState<"idle" | "recording" | "error">("idle");
+  const rec = useRef<MediaRecorder | null>(null);
+  useEffect(() => () => { if (rec.current?.state === "recording") rec.current.stop(); }, []);
+  async function start() {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") return setState("error");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const r = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      r.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      r.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        onRecorded(URL.createObjectURL(new Blob(chunks, { type: r.mimeType || "audio/webm" })));
+        setState("idle");
+      };
+      rec.current = r;
+      r.start();
+      setState("recording");
+    } catch {
+      setState("error");
+    }
+  }
+  return (
+    <section className="card mt-6">
+      <span className="chip">{SKILL_LABELS.speaking}</span>
+      <span className="ml-2 rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">Belum dinilai</span>
+      <h1 className="mt-4 text-xl font-semibold text-foreground">{q.prompt}</h1>
+      {"modelText" in q && q.modelText && (
+        <div className="mt-3">
+          <p className="text-lg text-foreground" lang="en">"{q.modelText}"</p>
+          <div className="mt-2"><SpeakButton text={q.modelText} label="Dengar contoh" /></div>
+        </div>
+      )}
+      <div className="mt-5">
+        {state === "recording" ? (
+          <button className="btn-danger" onClick={() => rec.current?.stop()}><Square className="h-4 w-4" /> Berhenti</button>
+        ) : (
+          <button className="btn-primary" onClick={start}><Mic className="h-4 w-4" /> {url ? "Rekam ulang" : "Mulai merekam"}</button>
+        )}
+        <p className="mt-2 text-sm" aria-live="polite">
+          {state === "recording" && <span className="font-semibold text-destructive">● Sedang merekam...</span>}
+          {state === "error" && <span className="text-destructive">Mikrofon tidak tersedia atau izin ditolak. Kamu tetap bisa lanjut.</span>}
+        </p>
+        {url && <audio className="mt-2 w-full max-w-sm" controls src={url} />}
+      </div>
+      <p className="mt-4 text-sm text-muted-foreground">Bagian ini opsional. Rekaman tidak disimpan atau dikirim; pengucapan belum dinilai otomatis.</p>
+    </section>
+  );
+}

@@ -10,14 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as VocabularyRouteImport } from './routes/vocabulary'
 import { Route as WordOfTheDayRouteImport } from './routes/word-of-the-day'
+import { Route as AssessmentIndexRouteImport } from './routes/assessment.index'
+import { Route as AssessmentResultsRouteImport } from './routes/assessment.results'
+import { Route as AssessmentTakeRouteImport } from './routes/assessment.take'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssessmentRoute = AssessmentRouteImport.update({
+  id: '/assessment',
+  path: '/assessment',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PracticeRoute = PracticeRouteImport.update({
@@ -40,13 +49,32 @@ const WordOfTheDayRoute = WordOfTheDayRouteImport.update({
   path: '/word-of-the-day',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssessmentIndexRoute = AssessmentIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AssessmentRoute,
+} as any)
+const AssessmentResultsRoute = AssessmentResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
+  getParentRoute: () => AssessmentRoute,
+} as any)
+const AssessmentTakeRoute = AssessmentTakeRouteImport.update({
+  id: '/take',
+  path: '/take',
+  getParentRoute: () => AssessmentRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assessment': typeof AssessmentRouteWithChildren
   '/practice': typeof PracticeRoute
   '/progress': typeof ProgressRoute
   '/vocabulary': typeof VocabularyRoute
   '/word-of-the-day': typeof WordOfTheDayRoute
+  '/assessment/results': typeof AssessmentResultsRoute
+  '/assessment/take': typeof AssessmentTakeRoute
+  '/assessment/': typeof AssessmentIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,32 +82,60 @@ export interface FileRoutesByTo {
   '/progress': typeof ProgressRoute
   '/vocabulary': typeof VocabularyRoute
   '/word-of-the-day': typeof WordOfTheDayRoute
+  '/assessment/results': typeof AssessmentResultsRoute
+  '/assessment/take': typeof AssessmentTakeRoute
+  '/assessment': typeof AssessmentIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/assessment': typeof AssessmentRouteWithChildren
   '/practice': typeof PracticeRoute
   '/progress': typeof ProgressRoute
   '/vocabulary': typeof VocabularyRoute
   '/word-of-the-day': typeof WordOfTheDayRoute
+  '/assessment/results': typeof AssessmentResultsRoute
+  '/assessment/take': typeof AssessmentTakeRoute
+  '/assessment/': typeof AssessmentIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/practice' | '/progress' | '/vocabulary' | '/word-of-the-day'
+    | '/'
+    | '/assessment'
+    | '/practice'
+    | '/progress'
+    | '/vocabulary'
+    | '/word-of-the-day'
+    | '/assessment/results'
+    | '/assessment/take'
+    | '/assessment/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/practice' | '/progress' | '/vocabulary' | '/word-of-the-day'
-  id:
-    | '__root__'
+  to:
     | '/'
     | '/practice'
     | '/progress'
     | '/vocabulary'
     | '/word-of-the-day'
+    | '/assessment/results'
+    | '/assessment/take'
+    | '/assessment'
+  id:
+    | '__root__'
+    | '/'
+    | '/assessment'
+    | '/practice'
+    | '/progress'
+    | '/vocabulary'
+    | '/word-of-the-day'
+    | '/assessment/results'
+    | '/assessment/take'
+    | '/assessment/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AssessmentRoute: typeof AssessmentRouteWithChildren
   PracticeRoute: typeof PracticeRoute
   ProgressRoute: typeof ProgressRoute
   VocabularyRoute: typeof VocabularyRoute
@@ -93,6 +149,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assessment': {
+      id: '/assessment'
+      path: '/assessment'
+      fullPath: '/assessment'
+      preLoaderRoute: typeof AssessmentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/practice': {
@@ -123,11 +186,49 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WordOfTheDayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assessment/': {
+      id: '/assessment/'
+      path: '/'
+      fullPath: '/assessment/'
+      preLoaderRoute: typeof AssessmentIndexRouteImport
+      parentRoute: typeof AssessmentRoute
+    }
+    '/assessment/results': {
+      id: '/assessment/results'
+      path: '/results'
+      fullPath: '/assessment/results'
+      preLoaderRoute: typeof AssessmentResultsRouteImport
+      parentRoute: typeof AssessmentRoute
+    }
+    '/assessment/take': {
+      id: '/assessment/take'
+      path: '/take'
+      fullPath: '/assessment/take'
+      preLoaderRoute: typeof AssessmentTakeRouteImport
+      parentRoute: typeof AssessmentRoute
+    }
   }
 }
 
+interface AssessmentRouteChildren {
+  AssessmentResultsRoute: typeof AssessmentResultsRoute
+  AssessmentTakeRoute: typeof AssessmentTakeRoute
+  AssessmentIndexRoute: typeof AssessmentIndexRoute
+}
+
+const AssessmentRouteChildren: AssessmentRouteChildren = {
+  AssessmentResultsRoute: AssessmentResultsRoute,
+  AssessmentTakeRoute: AssessmentTakeRoute,
+  AssessmentIndexRoute: AssessmentIndexRoute,
+}
+
+const AssessmentRouteWithChildren = AssessmentRoute._addFileChildren(
+  AssessmentRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AssessmentRoute: AssessmentRouteWithChildren,
   PracticeRoute: PracticeRoute,
   ProgressRoute: ProgressRoute,
   VocabularyRoute: VocabularyRoute,
