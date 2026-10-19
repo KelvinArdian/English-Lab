@@ -15,3 +15,5 @@
 - Student data lives in Lovable Cloud; all reads/writes go through src/lib/student.functions.ts (requireSupabaseAuth + zod schemas in src/lib/student-schemas.ts) — keeps validation and server-side scoring in one place.
 - progress-store uses account data when signed in and in-memory guest state when signed out — public pages keep working without an account.
 - assessment_attempts is append-only; the DB trigger sets is_baseline on a student's first row and blocks changing/deleting it — baseline integrity doesn't depend on client code.
+- Personalized recommendations and historical comparisons are pure functions in src/lib/learning-path.ts consuming account records; this makes evidence rules testable without changing stored assessments.
+- Practice exercises live in src/data/learning-exercises.ts separately from placement questions; answering practice must never modify placement estimates.

@@ -8,6 +8,7 @@ const NAV = [
   { to: "/", label: "Beranda" },
   { to: "/vocabulary", label: "Kosakata" },
   { to: "/practice", label: "Latihan" },
+  { to: "/learning", label: "Jalur Belajar" },
   { to: "/word-of-the-day", label: "Kata Hari Ini" },
   { to: "/progress", label: "Progres" },
   { to: "/assessment", label: "Tes Penempatan" },
@@ -44,7 +45,7 @@ export function SiteHeader() {
         </Link>
         <nav className="hidden gap-1 lg:flex" aria-label="Navigasi utama">
           {NAV.map((n) => (
-            <Link key={n.to} to={n.to} className="nav-link" activeProps={{ className: "nav-link-active" }} activeOptions={{ exact: true }}>
+            <Link key={n.to} to={n.to} className="nav-link px-2" activeProps={{ className: "nav-link-active" }} activeOptions={{ exact: true }}>
               {n.label}
             </Link>
           ))}

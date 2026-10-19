@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { LESSONS, getWord, wordOfTheDay } from "@/data/vocabulary";
 import { useProgress } from "@/lib/progress-store";
 import { SpeakButton } from "@/components/SpeakButton";
+import { LearningRecommendations } from "@/components/LearningRecommendations";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -55,6 +56,8 @@ function Index() {
           )}
         </aside>
       </section>
+
+      <LearningRecommendations />
 
       <section className="mt-14">
         <h2 className="font-display text-2xl text-foreground md:text-3xl">Pelajaran untuk Pemula</h2>

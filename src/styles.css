@@ -109,3 +109,8 @@
 @utility btn-danger { @apply btn-base bg-destructive text-destructive-foreground hover:bg-destructive/90; }
 @utility nav-link { @apply rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground; }
 @utility nav-link-active { @apply bg-secondary text-secondary-foreground; }
+
+.score-meter { height: 12px; }
+.score-meter::-webkit-meter-bar { background: var(--secondary); border: none; }
+.score-meter::-webkit-meter-optimum-value { background: var(--primary); }
+.score-meter::-moz-meter-bar { background: var(--primary); }
