@@ -5,7 +5,9 @@ import { SKILL_LABELS } from "@/data/assessment";
 import { loadResults } from "@/lib/assessment-storage";
 import { useAuth } from "@/hooks/use-auth";
 import { useProgress } from "@/lib/progress-store";
-import { recommendLessons, strengthsAndWeaknesses, type AssessmentResult } from "@/lib/assessment-scoring";
+import { strengthsAndWeaknesses, type AssessmentResult } from "@/lib/assessment-scoring";
+import { learningPath } from "@/lib/learning-path";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/assessment/results")({
   head: () => ({
@@ -42,7 +44,7 @@ function ResultsPage() {
 
   const r = results.find((x) => x.id === selId) ?? results[results.length - 1]!;
   const { strengths, weaknesses } = strengthsAndWeaknesses(r);
-  const lessons = recommendLessons(r);
+  const lessons = learningPath([r], data?.goals.map((g) => g.goalKey) ?? [], new Set());
   const baseline = results.find((x) => x.isBaseline);
 
   return (
@@ -81,7 +83,7 @@ function ResultsPage() {
         ))}
       </div>
 
-      <h2 className="mt-10 text-lg font-semibold text-foreground">Masukan (kualitatif)</h2>
+      <h2 className="mt-10 text-lg font-semibold text-foreground">Ringkasan aturan kuis (bukan AI)</h2>
       <div className="mt-3 grid gap-4 md:grid-cols-2">
         <div className="card">
           <h3 className="font-semibold text-foreground">Kekuatan</h3>
@@ -99,14 +101,16 @@ function ResultsPage() {
       </div>
 
       <h2 className="mt-10 text-lg font-semibold text-foreground">Pelajaran yang disarankan</h2>
+      <p className="mt-2 text-sm text-muted-foreground">Untuk hasil tes yang sedang ditampilkan. <Link to="/learning" className="text-primary underline">Buka jalur personal berdasarkan hasil akun terbaru</Link>.</p>
       {lessons.length ? (
         <div className="mt-3 grid gap-4 md:grid-cols-3">
-          {lessons.map((l) => (
+          {lessons.map(({ lesson: l, reason }) => (
             <div key={l.id} className="card">
               <span className="chip">{l.level}</span>
               <h3 className="mt-2 font-semibold text-foreground">{l.title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{l.description}</p>
-              <Link to="/practice" search={{ word: l.wordIds[0] }} className="btn-soft mt-3">Mulai latihan</Link>
+              <p className="mt-2 text-sm text-muted-foreground">{reason}</p>
+              <Button variant="secondary" asChild className="mt-3"><Link to="/practice" search={{ word: l.wordIds[0] }}>Mulai latihan</Link></Button>
             </div>
           ))}
         </div>
