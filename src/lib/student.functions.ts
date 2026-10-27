@@ -4,6 +4,8 @@ import { getWord } from "@/data/vocabulary";
 import { buildResult, type AssessmentResult, type SkillResult } from "@/lib/assessment-scoring";
 import {
   answersSchema,
+  conversationCreateSchema,
+  conversationIdSchema,
   guestSyncSchema,
   importSchema,
   lessonSchema,
@@ -11,6 +13,8 @@ import {
   sessionSchema,
   wordSchema,
 } from "@/lib/student-schemas";
+import { SPEAKING_TOPICS, speakingContext } from "@/lib/speaking-context";
+import type { Json } from "@/integrations/supabase/types";
 
 function fail(context: string, error: unknown): never {
   console.error(`[student] ${context}`, error);
@@ -176,5 +180,52 @@ export const updateProfile = createServerFn({ method: "POST" })
       const { error } = await sb.from("learning_goals").insert({ user_id: uid, goal_key: "other", note: data.note });
       if (error) fail("goals", error);
     }
+    return { ok: true };
+  });
+
+export const listSpeakingConversations = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.from("speaking_conversations").select("id,topic,created_at,ended_at").eq("user_id", context.userId).order("created_at", { ascending: false }).limit(100);
+    if (error) fail("speaking history", error);
+    return data ?? [];
+  });
+
+export const getSpeakingConversation = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => conversationIdSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { loadConversation } = await import("@/lib/student-speaking.server");
+    return loadConversation(context.supabase, context.userId, data.id);
+  });
+
+export const createSpeakingConversation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => conversationCreateSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    // Load adaptation evidence as the current student, never trust a client-provided level.
+    const sb = context.supabase;
+    const [a, l, g] = await Promise.all([
+      sb.from("assessment_attempts").select("*").eq("user_id", context.userId).order("completed_at", { ascending: true }),
+      sb.from("lesson_completions").select("lesson_id").eq("user_id", context.userId),
+      sb.from("learning_goals").select("goal_key,note").eq("user_id", context.userId),
+    ]);
+    if (a.error || l.error || g.error) fail("speaking context", a.error ?? l.error ?? g.error);
+    const { LESSONS } = await import("@/data/vocabulary");
+    const completed = (l.data ?? []).map((x) => x.lesson_id);
+    const allowed = [...SPEAKING_TOPICS, ...LESSONS.filter((lesson) => completed.includes(lesson.id)).map((lesson) => lesson.title)];
+    if (!allowed.includes(data.topic)) throw new Error("Pilih topik yang tersedia atau pelajaran yang sudah selesai.");
+    const student: StudentData = { profile: { displayName: "", levelSelf: null }, goals: (g.data ?? []).map((x) => ({ goalKey: x.goal_key, note: x.note })), lessons: completed, reviewed: [], sessions: [], attempts: (a.data ?? []).map((x) => ({ id: x.id, version: x.version, completedAt: x.completed_at, isBaseline: x.is_baseline, questionsAnswered: x.questions_answered, skills: x.skills as unknown as SkillResult[], unassessed: x.unassessed as unknown as AssessmentResult["unassessed"], source: x.source as "app" | "device_import" })) };
+    const { data: row, error } = await sb.from("speaking_conversations").insert({ user_id: context.userId, topic: data.topic, level_context: speakingContext(student) as unknown as Json }).select("id").single();
+    if (error || !row) fail("create speaking session", error);
+    return { id: row.id };
+  });
+
+export const endSpeakingConversation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => conversationIdSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("speaking_conversations").update({ ended_at: new Date().toISOString() }).eq("id", data.id).eq("user_id", context.userId).is("ended_at", null);
+    if (error) fail("end speaking session", error);
     return { ok: true };
   });
