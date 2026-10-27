@@ -4,3 +4,9 @@
 - [x] Upgrade progress view with saved estimates, goals, activity, and history.
 - [x] Verify public desktop/mobile layouts and report unavailable speaking/pronunciation/AI measurements.
 - [ ] Verify saved-account flow — blocked: no registered auth users; user must register/sign in in preview.
+
+# Real AI speaking practice
+- [ ] Add authenticated conversation history and durable usage protection without changing existing records.
+- [ ] Connect real transcription, AI response, and speech playback with text fallback.
+- [ ] Add topic/level adaptation, hints/retries, and session summaries.
+- [ ] Test failures, permissions, persistence, and mobile layout; document configuration and costs.
