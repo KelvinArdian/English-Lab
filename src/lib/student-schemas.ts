@@ -61,3 +61,8 @@ export const guestSyncSchema = z.object({
   lessons: z.array(z.enum(lessonIds)).max(LESSONS.length),
   sessions: z.array(sessionSchema).max(100),
 });
+
+export const conversationIdSchema = z.object({ id: z.string().uuid() });
+export const conversationCreateSchema = z.object({ topic: z.string().trim().min(1).max(80) });
+export const conversationTurnSchema = conversationIdSchema.extend({ text: z.string().trim().min(1).max(1200) });
+export const conversationSpeechSchema = conversationIdSchema.extend({ messageId: z.string().min(1).max(150) });

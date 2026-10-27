@@ -34,7 +34,7 @@ export function speechBody(config: SpeechConfig, text: string, download = false)
 export async function requestSpeech(config: SpeechConfig, text: string, download = false, signal?: AbortSignal) {
   return fetch(`${config.baseURL}/v1/audio/speech`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json", "X-Lovable-AIG-SDK": "fetch" },
     body: JSON.stringify(speechBody(config, text, download)),
     ...(signal ? { signal } : {}),
   });
