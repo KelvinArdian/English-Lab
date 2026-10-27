@@ -170,12 +170,91 @@ export type Database = {
         }
         Relationships: []
       }
+      speaking_conversations: {
+        Row: {
+          created_at: string
+          ended_at: string | null
+          id: string
+          level_context: Json
+          messages: Json
+          topic: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          level_context?: Json
+          messages?: Json
+          topic: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          level_context?: Json
+          messages?: Json
+          topic?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      speaking_service_blocks: {
+        Row: {
+          created_at: string
+          reason: string
+          service: string
+          status: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          reason: string
+          service: string
+          status: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          reason?: string
+          service?: string
+          status?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      speaking_usage: {
+        Row: {
+          day: string
+          requests: number
+          user_id: string
+        }
+        Insert: {
+          day: string
+          requests?: number
+          user_id: string
+        }
+        Update: {
+          day?: string
+          requests?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      block_speaking_service: {
+        Args: { p_reason: string; p_service: string; p_status: number }
+        Returns: undefined
+      }
+      claim_speaking_request: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
