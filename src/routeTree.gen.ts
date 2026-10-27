@@ -23,6 +23,9 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AssessmentIndexRouteImport } from './routes/assessment.index'
 import { Route as AssessmentResultsRouteImport } from './routes/assessment.results'
 import { Route as AssessmentTakeRouteImport } from './routes/assessment.take'
+import { Route as ApiSpeakingChatRouteImport } from './routes/api/speaking/chat'
+import { Route as ApiSpeakingSpeechRouteImport } from './routes/api/speaking/speech'
+import { Route as ApiSpeakingTranscribeRouteImport } from './routes/api/speaking/transcribe'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -93,6 +96,21 @@ const AssessmentTakeRoute = AssessmentTakeRouteImport.update({
   path: '/take',
   getParentRoute: () => AssessmentRoute,
 } as any)
+const ApiSpeakingChatRoute = ApiSpeakingChatRouteImport.update({
+  id: '/api/speaking/chat',
+  path: '/api/speaking/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSpeakingSpeechRoute = ApiSpeakingSpeechRouteImport.update({
+  id: '/api/speaking/speech',
+  path: '/api/speaking/speech',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSpeakingTranscribeRoute = ApiSpeakingTranscribeRouteImport.update({
+  id: '/api/speaking/transcribe',
+  path: '/api/speaking/transcribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -108,6 +126,9 @@ export interface FileRoutesByFullPath {
   '/assessment/results': typeof AssessmentResultsRoute
   '/assessment/take': typeof AssessmentTakeRoute
   '/assessment/': typeof AssessmentIndexRoute
+  '/api/speaking/chat': typeof ApiSpeakingChatRoute
+  '/api/speaking/speech': typeof ApiSpeakingSpeechRoute
+  '/api/speaking/transcribe': typeof ApiSpeakingTranscribeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -122,6 +143,9 @@ export interface FileRoutesByTo {
   '/assessment/results': typeof AssessmentResultsRoute
   '/assessment/take': typeof AssessmentTakeRoute
   '/assessment': typeof AssessmentIndexRoute
+  '/api/speaking/chat': typeof ApiSpeakingChatRoute
+  '/api/speaking/speech': typeof ApiSpeakingSpeechRoute
+  '/api/speaking/transcribe': typeof ApiSpeakingTranscribeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -139,6 +163,9 @@ export interface FileRoutesById {
   '/assessment/results': typeof AssessmentResultsRoute
   '/assessment/take': typeof AssessmentTakeRoute
   '/assessment/': typeof AssessmentIndexRoute
+  '/api/speaking/chat': typeof ApiSpeakingChatRoute
+  '/api/speaking/speech': typeof ApiSpeakingSpeechRoute
+  '/api/speaking/transcribe': typeof ApiSpeakingTranscribeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -156,6 +183,9 @@ export interface FileRouteTypes {
     | '/assessment/results'
     | '/assessment/take'
     | '/assessment/'
+    | '/api/speaking/chat'
+    | '/api/speaking/speech'
+    | '/api/speaking/transcribe'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -170,6 +200,9 @@ export interface FileRouteTypes {
     | '/assessment/results'
     | '/assessment/take'
     | '/assessment'
+    | '/api/speaking/chat'
+    | '/api/speaking/speech'
+    | '/api/speaking/transcribe'
   id:
     | '__root__'
     | '/'
@@ -186,6 +219,9 @@ export interface FileRouteTypes {
     | '/assessment/results'
     | '/assessment/take'
     | '/assessment/'
+    | '/api/speaking/chat'
+    | '/api/speaking/speech'
+    | '/api/speaking/transcribe'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -199,6 +235,9 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   VocabularyRoute: typeof VocabularyRoute
   WordOfTheDayRoute: typeof WordOfTheDayRoute
+  ApiSpeakingChatRoute: typeof ApiSpeakingChatRoute
+  ApiSpeakingSpeechRoute: typeof ApiSpeakingSpeechRoute
+  ApiSpeakingTranscribeRoute: typeof ApiSpeakingTranscribeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -301,6 +340,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssessmentTakeRouteImport
       parentRoute: typeof AssessmentRoute
     }
+    '/api/speaking/chat': {
+      id: '/api/speaking/chat'
+      path: '/api/speaking/chat'
+      fullPath: '/api/speaking/chat'
+      preLoaderRoute: typeof ApiSpeakingChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/speaking/speech': {
+      id: '/api/speaking/speech'
+      path: '/api/speaking/speech'
+      fullPath: '/api/speaking/speech'
+      preLoaderRoute: typeof ApiSpeakingSpeechRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/speaking/transcribe': {
+      id: '/api/speaking/transcribe'
+      path: '/api/speaking/transcribe'
+      fullPath: '/api/speaking/transcribe'
+      preLoaderRoute: typeof ApiSpeakingTranscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -342,6 +402,9 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   VocabularyRoute: VocabularyRoute,
   WordOfTheDayRoute: WordOfTheDayRoute,
+  ApiSpeakingChatRoute: ApiSpeakingChatRoute,
+  ApiSpeakingSpeechRoute: ApiSpeakingSpeechRoute,
+  ApiSpeakingTranscribeRoute: ApiSpeakingTranscribeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
