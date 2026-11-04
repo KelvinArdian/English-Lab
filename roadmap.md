@@ -10,3 +10,9 @@
 - [ ] Connect real transcription, AI response, and speech playback with text fallback.
 - [ ] Add topic/level adaptation, hints/retries, and session summaries.
 - [ ] Test failures, permissions, persistence, and mobile layout; document configuration and costs.
+
+# Post-test and learning outcomes
+- [ ] Add equivalent alternate questions and explicit comparison/eligibility rules with tests.
+- [ ] Persist configurable period/milestone and enforce complete post-tests without changing assessment history.
+- [ ] Add post-test entry and per-skill baseline comparison with learning history and evidence limitations.
+- [ ] Verify completion, persistence, missing data, and desktop/mobile views.
