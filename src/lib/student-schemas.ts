@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { VOCABULARY, LESSONS } from "@/data/vocabulary";
 import { SCORED_QUESTIONS, CEFR_LEVELS } from "@/data/assessment";
+import { POST_SCORED } from "@/data/post-assessment";
 
 const wordIds = VOCABULARY.map((w) => w.id) as [string, ...string[]];
 const lessonIds = LESSONS.map((l) => l.id) as [string, ...string[]];
-const questionIds = new Set(SCORED_QUESTIONS.map((q) => q.id));
+const questionIds = new Set([...SCORED_QUESTIONS, ...POST_SCORED].map((q) => q.id));
 
 export const GOAL_KEYS = ["school", "work", "travel", "exam", "conversation", "other"] as const;
 export const GOAL_LABELS: Record<(typeof GOAL_KEYS)[number], string> = {
@@ -24,11 +25,21 @@ export const sessionSchema = z.object({
 });
 
 export const answersSchema = z.object({
+  version: z.enum(["v1", "post-v1"]).default("v1"),
   answers: z
     .record(z.string(), z.number().int().min(0).max(10))
     .refine((a) => Object.keys(a).every((k) => questionIds.has(k)), "Jawaban tidak valid.")
     .refine((a) => Object.keys(a).length > 0, "Belum ada soal yang dijawab."),
+}).superRefine((data, ctx) => {
+  const bank = data.version === "post-v1" ? POST_SCORED : SCORED_QUESTIONS;
+  if (Object.entries(data.answers).some(([id, answer]) => {
+    const q = bank.find((q) => q.id === id);
+    return !q || answer >= q.options.length;
+  })) ctx.addIssue({ code: "custom", message: "Jawaban tidak sesuai versi tes." });
+  if (data.version === "post-v1" && bank.some((q) => data.answers[q.id] === undefined)) ctx.addIssue({ code: "custom", message: "Jawab seluruh 25 soal objektif sebelum mengirim tes akhir." });
 });
+
+export const postTestRuleSchema = z.object({ mode: z.enum(["days", "lessons"]), days: z.number().int().min(1).max(365), lessons: z.number().int().min(1).max(LESSONS.length) });
 
 const cefrEst = z.enum([...CEFR_LEVELS, "Pra-A1"]);
 const skillResult = z.object({
