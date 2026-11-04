@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS post_test_rule jsonb NOT NULL DEFAULT '{"mode":"days","days":14,"lessons":3}'::jsonb; COMMENT ON COLUMN public.profiles.post_test_rule IS 'Student post-test eligibility preference; days since original baseline or lessons completed after baseline. Existing assessments are unchanged.';

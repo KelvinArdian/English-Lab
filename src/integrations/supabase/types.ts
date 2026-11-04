@@ -131,6 +131,7 @@ export type Database = {
           display_name: string | null
           id: string
           level_self: string | null
+          post_test_rule: Json
           updated_at: string
         }
         Insert: {
@@ -138,6 +139,7 @@ export type Database = {
           display_name?: string | null
           id: string
           level_self?: string | null
+          post_test_rule?: Json
           updated_at?: string
         }
         Update: {
@@ -145,6 +147,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           level_self?: string | null
+          post_test_rule?: Json
           updated_at?: string
         }
         Relationships: []

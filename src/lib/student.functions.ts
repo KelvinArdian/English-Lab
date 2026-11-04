@@ -10,11 +10,13 @@ import {
   importSchema,
   lessonSchema,
   profileSchema,
+  postTestRuleSchema,
   sessionSchema,
   wordSchema,
 } from "@/lib/student-schemas";
 import { SPEAKING_TOPICS, speakingContext } from "@/lib/speaking-context";
 import type { Json } from "@/integrations/supabase/types";
+import { DEFAULT_POST_RULE, postTestEligibility, type PostTestRule } from "@/lib/post-test";
 
 function fail(context: string, error: unknown): never {
   console.error(`[student] ${context}`, error);
@@ -22,6 +24,8 @@ function fail(context: string, error: unknown): never {
 }
 
 export type StudentData = {
+  postTestRule?: PostTestRule;
+  lessonHistory?: { id: string; at: string }[];
   profile: { displayName: string; levelSelf: string | null };
   goals: { goalKey: string; note: string | null }[];
   reviewed: string[];
@@ -36,16 +40,18 @@ export const getStudentData = createServerFn({ method: "GET" })
     const sb = context.supabase;
     const uid = context.userId;
     const [p, g, w, l, s, a] = await Promise.all([
-      sb.from("profiles").select("display_name, level_self").eq("id", uid).maybeSingle(),
+      sb.from("profiles").select("display_name, level_self, post_test_rule").eq("id", uid).maybeSingle(),
       sb.from("learning_goals").select("goal_key, note").eq("user_id", uid),
       sb.from("reviewed_words").select("word_id").eq("user_id", uid),
-      sb.from("lesson_completions").select("lesson_id").eq("user_id", uid),
+      sb.from("lesson_completions").select("lesson_id, completed_at").eq("user_id", uid),
       sb.from("practice_sessions").select("id, word_id, word, duration_sec, created_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(200),
       sb.from("assessment_attempts").select("*").eq("user_id", uid).order("completed_at", { ascending: true }),
     ]);
     const err = p.error ?? g.error ?? w.error ?? l.error ?? s.error ?? a.error;
     if (err) fail("load", err);
     return {
+      postTestRule: postTestRuleSchema.safeParse(p.data?.post_test_rule).data ?? DEFAULT_POST_RULE,
+      lessonHistory: (l.data ?? []).map((x) => ({ id: x.lesson_id, at: x.completed_at })),
       profile: { displayName: p.data?.display_name ?? "", levelSelf: p.data?.level_self ?? null },
       goals: (g.data ?? []).map((x) => ({ goalKey: x.goal_key, note: x.note })),
       reviewed: (w.data ?? []).map((x) => x.word_id),
@@ -104,7 +110,20 @@ export const submitAssessment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => answersSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const r = buildResult(data.answers, { isBaseline: false });
+    if (data.version === "post-v1") {
+      const sb = context.supabase;
+      const [a, p, l] = await Promise.all([
+        sb.from("assessment_attempts").select("*").eq("user_id", context.userId).eq("is_baseline", true).maybeSingle(),
+        sb.from("profiles").select("post_test_rule").eq("id", context.userId).maybeSingle(),
+        sb.from("lesson_completions").select("completed_at").eq("user_id", context.userId),
+      ]);
+      if (a.error || p.error || l.error) fail("post-test eligibility", a.error ?? p.error ?? l.error);
+      const baseline = a.data ? { id: a.data.id, version: a.data.version, completedAt: a.data.completed_at } as AssessmentResult : null;
+      const rule = postTestRuleSchema.safeParse(p.data?.post_test_rule).data ?? DEFAULT_POST_RULE;
+      const eligible = postTestEligibility(baseline, rule, (l.data ?? []).map((x) => ({ at: x.completed_at })), new Date());
+      if (!eligible.ready) throw new Error(eligible.reason);
+    }
+    const r = buildResult(data.answers, { isBaseline: false, version: data.version });
     const { data: row, error } = await context.supabase
       .from("assessment_attempts")
       .insert({
@@ -140,6 +159,15 @@ export const importDeviceAttempts = createServerFn({ method: "POST" })
       if (error) fail("import", error);
     }
     return { imported: sorted.length };
+  });
+
+export const updatePostTestRule = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => postTestRuleSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: row, error } = await context.supabase.from("profiles").update({ post_test_rule: data, updated_at: new Date().toISOString() }).eq("id", context.userId).select("id").single();
+    if (error || !row) fail("post-test preference", error);
+    return { ok: true };
   });
 
 export const syncGuestProgress = createServerFn({ method: "POST" })
@@ -196,7 +224,8 @@ export const getSpeakingConversation = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => conversationIdSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { loadConversation } = await import("@/lib/student-speaking.server");
-    return loadConversation(context.supabase, context.userId, data.id);
+    const conversation = await loadConversation(context.supabase, context.userId, data.id);
+    return { ...conversation, messages: conversation.messages.map((message) => ({ id: message.id, role: message.role, parts: message.parts.filter((part) => part.type === "text").map((part) => ({ type: "text" as const, text: part.text })) })) };
   });
 
 export const createSpeakingConversation = createServerFn({ method: "POST" })

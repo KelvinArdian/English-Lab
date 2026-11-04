@@ -4,6 +4,7 @@ import { ClipboardCheck, Info } from "lucide-react";
 import { loadResults } from "@/lib/assessment-storage";
 import { useAuth } from "@/hooks/use-auth";
 import { useProgress } from "@/lib/progress-store";
+import { PostTestPanel } from "@/components/PostTestPanel";
 
 export const Route = createFileRoute("/assessment/")({
   head: () => ({
@@ -52,6 +53,7 @@ function Welcome() {
         <Link to="/assessment/take" className="btn-primary"><ClipboardCheck className="h-4 w-4" /> {count ? "Ulangi tes" : "Mulai tes"}</Link>
         {count > 0 && <Link to="/assessment/results" className="btn-outline">Lihat hasil ({count})</Link>}
       </div>
+      <PostTestPanel />
     </div>
   );
 }

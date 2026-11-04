@@ -1,17 +1,16 @@
 import { CEFR_LEVELS, type Cefr } from "@/data/assessment";
 import { LESSONS } from "@/data/vocabulary";
 import type { AssessmentResult, ScoredSkill } from "@/lib/assessment-scoring";
+import { compareAssessments } from "./post-test";
 
 export type SavedAttempt = AssessmentResult & { source?: string };
 export function assessmentOverview(attempts: SavedAttempt[]) {
   const ordered = [...attempts].sort((a, b) => a.completedAt.localeCompare(b.completedAt));
   const baseline = ordered.find((a) => a.isBaseline) ?? null;
   const latest = ordered.at(-1) ?? null;
-  const comparisons = (["vocabulary", "grammar", "listening"] as const).map((skill) => {
-    const first = baseline?.skills.find((s) => s.skill === skill);
-    const last = latest?.skills.find((s) => s.skill === skill);
-    const comparable = Boolean(first && last && baseline && latest && baseline.id !== latest.id && baseline.version === latest.version && first.total === last.total && first.answered === first.total && last.answered === last.total && baseline.source !== "device_import" && latest.source !== "device_import");
-    return { skill, baseline: first ?? null, latest: last ?? null, delta: comparable && first && last ? last.percent - first.percent : null };
+  const comparisons = compareAssessments(baseline, latest).flatMap((s) => {
+    if (s.skill === "speaking" || s.skill === "pronunciation") return [];
+    return [{ ...s, skill: s.skill }];
   });
   return { ordered, baseline, latest, comparisons };
 }

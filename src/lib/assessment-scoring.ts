@@ -7,6 +7,7 @@ import {
   type McQuestion,
 } from "@/data/assessment";
 import { LESSONS, type Lesson } from "@/data/vocabulary";
+import { POST_SCORED, POST_VERSION } from "@/data/post-assessment";
 
 export type Answers = Record<string, number | undefined>;
 export type CefrEstimate = Cefr | "Pra-A1";
@@ -63,12 +64,12 @@ export function scoreSkill(skill: ScoredSkill, answers: Answers, bank: McQuestio
   };
 }
 
-export function buildResult(answers: Answers, opts: { isBaseline: boolean; now?: Date; id?: string }): AssessmentResult {
+export function buildResult(answers: Answers, opts: { isBaseline: boolean; now?: Date; id?: string; version?: "v1" | "post-v1" }): AssessmentResult {
   const now = opts.now ?? new Date();
-  const skills = (["vocabulary", "grammar", "listening"] as const).map((s) => scoreSkill(s, answers));
+  const skills = (["vocabulary", "grammar", "listening"] as const).map((s) => scoreSkill(s, answers, opts.version === POST_VERSION ? POST_SCORED : SCORED_QUESTIONS));
   return {
     id: opts.id ?? `${now.getTime()}`,
-    version: ASSESSMENT_VERSION,
+    version: opts.version ?? ASSESSMENT_VERSION,
     completedAt: now.toISOString(),
     isBaseline: opts.isBaseline,
     questionsAnswered: skills.reduce((n, s) => n + s.answered, 0),
