@@ -8,6 +8,8 @@ import { useProgress } from "@/lib/progress-store";
 import { strengthsAndWeaknesses, type AssessmentResult } from "@/lib/assessment-scoring";
 import { learningPath } from "@/lib/learning-path";
 import { Button } from "@/components/ui/button";
+import { OutcomeComparison } from "@/components/OutcomeComparison";
+import { PostTestPanel } from "@/components/PostTestPanel";
 
 export const Route = createFileRoute("/assessment/results")({
   head: () => ({
@@ -42,7 +44,8 @@ function ResultsPage() {
       </div>
     );
 
-  const r = results.find((x) => x.id === selId) ?? results[results.length - 1]!;
+  const r = results.find((x) => x.id === selId) ?? results.at(-1);
+  if (!r) return null;
   const { strengths, weaknesses } = strengthsAndWeaknesses(r);
   const lessons = learningPath([r], data?.goals.map((g) => g.goalKey) ?? [], new Set());
   const baseline = results.find((x) => x.isBaseline);
@@ -55,7 +58,7 @@ function ResultsPage() {
           <Link to="/auth" className="btn-primary">Masuk</Link>
         </div>
       )}
-      <span className="chip">{r.isBaseline ? "Hasil Awal (baseline)" : "Tes ulang"}</span>
+      <span className="chip">{r.isBaseline ? "Hasil Awal (baseline)" : r.version === "post-v1" ? "Tes akhir" : "Tes ulang"}</span>
       {r.source === "device_import" && <span className="ml-2 text-xs text-muted-foreground">dipindahkan dari perangkat</span>}
       <h1 className="mt-3 font-display text-4xl text-foreground">Hasil Tes Penempatan</h1>
       <p className="mt-1 text-sm text-muted-foreground">{fmt(r.completedAt)} · Versi tes {r.version} · {r.questionsAnswered} dari 25 soal dijawab</p>
@@ -83,6 +86,8 @@ function ResultsPage() {
         ))}
       </div>
 
+      <OutcomeComparison baseline={baseline ?? null} latest={r} />
+      <PostTestPanel />
       <h2 className="mt-10 text-lg font-semibold text-foreground">Ringkasan aturan kuis (bukan AI)</h2>
       <div className="mt-3 grid gap-4 md:grid-cols-2">
         <div className="card">
@@ -128,10 +133,10 @@ function ResultsPage() {
       <ul className="mt-3 divide-y rounded-2xl border bg-card">
         {[...results].reverse().map((x) => (
           <li key={x.id}>
-            <button className={`flex w-full flex-wrap items-center justify-between gap-2 p-4 text-left hover:bg-muted ${x.id === r.id ? "bg-secondary" : ""}`} onClick={() => setSelId(x.id)}>
+            <Button variant="ghost" className={`h-auto w-full flex-wrap justify-between gap-2 whitespace-normal rounded-none p-4 text-left hover:bg-muted ${x.id === r.id ? "bg-secondary" : ""}`} onClick={() => setSelId(x.id)}>
               <span className="text-sm text-foreground">{fmt(x.completedAt)} {x.isBaseline && <span className="chip ml-2">Hasil Awal</span>}</span>
               <span className="text-sm text-muted-foreground">{x.skills.map((s) => `${SKILL_LABELS[s.skill]} ${s.cefr}`).join(" · ")}</span>
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
