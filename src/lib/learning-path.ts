@@ -8,7 +8,10 @@ export function assessmentOverview(attempts: SavedAttempt[]) {
   const ordered = [...attempts].sort((a, b) => a.completedAt.localeCompare(b.completedAt));
   const baseline = ordered.find((a) => a.isBaseline) ?? null;
   const latest = ordered.at(-1) ?? null;
-  const comparisons = compareAssessments(baseline, latest).filter((s) => s.skill !== "speaking" && s.skill !== "pronunciation");
+  const comparisons = compareAssessments(baseline, latest).flatMap((s) => {
+    if (s.skill === "speaking" || s.skill === "pronunciation") return [];
+    return [{ ...s, skill: s.skill }];
+  });
   return { ordered, baseline, latest, comparisons };
 }
 

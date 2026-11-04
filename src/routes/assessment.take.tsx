@@ -15,7 +15,7 @@ import { DEFAULT_POST_RULE, postTestEligibility } from "@/lib/post-test";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/assessment/take")({
-  validateSearch: (search: Record<string, unknown>) => ({ post: search.post === true || search.post === "true" }),
+  validateSearch: (search: Record<string, unknown>): { post?: boolean } => ({ post: search["post"] === true || search["post"] === "true" }),
   head: () => ({
     meta: [
       { title: "Mengerjakan Tes Penempatan — PronounceUp" },

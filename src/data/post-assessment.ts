@@ -1,4 +1,4 @@
-import { GRAMMAR, LISTENING, VOCAB, SPEAKING, type McQuestion } from "./assessment";
+import { GRAMMAR, LISTENING, VOCAB, SPEAKING, type McQuestion, type Question, type SkillId } from "./assessment";
 
 // Parallel form: same skill, CEFR band, item count and scoring rule as placement v1.
 // Nominal equivalence, not psychometric calibration or an official CEFR examination.
@@ -46,7 +46,7 @@ export const POST_SCORED = [...parallel(VOCAB, vocabulary), ...parallel(GRAMMAR,
   if (!item) throw new Error("Missing listening item");
   return { ...q, id: `p-${q.id}`, audioText: item[0], prompt: item[1], options: item[2], answer: item[3] };
 })];
-export const POST_SECTIONS = [
+export const POST_SECTIONS: { skill: SkillId; questions: Question[] }[] = [
   ...(["vocabulary", "grammar", "listening"] as const).map((skill) => ({ skill, questions: POST_SCORED.filter((q) => q.skill === skill) })),
   { skill: "speaking" as const, questions: SPEAKING.map((q) => ({ ...q, id: `p-${q.id}` })) },
 ];

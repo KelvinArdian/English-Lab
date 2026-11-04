@@ -224,7 +224,8 @@ export const getSpeakingConversation = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => conversationIdSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { loadConversation } = await import("@/lib/student-speaking.server");
-    return loadConversation(context.supabase, context.userId, data.id);
+    const conversation = await loadConversation(context.supabase, context.userId, data.id);
+    return { ...conversation, messages: conversation.messages.map((message) => ({ id: message.id, role: message.role, parts: message.parts.filter((part) => part.type === "text").map((part) => ({ type: "text" as const, text: part.text })) })) };
   });
 
 export const createSpeakingConversation = createServerFn({ method: "POST" })
