@@ -18,3 +18,4 @@
 - Personalized recommendations and historical comparisons are pure functions in src/lib/learning-path.ts consuming account records; this makes evidence rules testable without changing stored assessments.
 - Practice exercises live in src/data/learning-exercises.ts separately from placement questions; answering practice must never modify placement estimates.
 - Post-test form definitions live in src/data/post-assessment.ts; src/lib/post-test.ts owns eligibility and comparability, shared by server submission and UI so unsupported measurements never produce deltas.
+- Vocabulary topic labels and word assignments live in src/data/vocabulary-topics.ts, shared by the vocabulary and practice pages so both require the same topic choice.

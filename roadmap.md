@@ -16,3 +16,9 @@
 - [ ] Persist configurable period/milestone and enforce complete post-tests without changing assessment history.
 - [ ] Add post-test entry and per-skill baseline comparison with learning history and evidence limitations.
 - [ ] Verify completion, persistence, missing data, and desktop/mobile views.
+
+# EnglishLab name and vocabulary topics
+- [ ] Rename visible branding to EnglishLab.
+- [ ] Add the 12 shared topics and topic-first selection on vocabulary and practice pages.
+- [ ] Preserve existing sample vocabulary and practice access within relevant topics; show empty states for topics awaiting content.
+- [ ] Test topic list, per-topic capacity, and page behavior.
