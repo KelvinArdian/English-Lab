@@ -9,7 +9,7 @@ export const Route = createFileRoute("/vocabulary")({
     meta: [
       { title: "Kosakata — PronounceUp" },
       { name: "description", content: "Daftar kosakata bahasa Inggris untuk pemula lengkap dengan IPA, arti, dan contoh kalimat." },
-      { property: "og:title", content: "Kosakata — PronounceUp" },
+      { property: "og:title", content: "Kosakata — EnglishLab" },
       { property: "og:description", content: "Kosakata pemula dengan IPA, arti bahasa Indonesia, dan audio." },
     ],
   }),
