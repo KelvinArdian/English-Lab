@@ -134,7 +134,7 @@ function RootComponent() {
         <main>
           <Outlet />
         </main>
-        <footer className="mt-16 border-t py-6 text-center text-sm text-muted-foreground">PronounceUp · Prototipe awal · Kosakata &amp; pelajaran adalah konten contoh</footer>
+        <footer className="mt-16 border-t py-6 text-center text-sm text-muted-foreground"> EnglishLab · Prototipe awal · Kosakata &amp; pelajaran adalah konten contoh</footer>
         <Toaster />
       </ProgressProvider>
       </AuthProvider>
