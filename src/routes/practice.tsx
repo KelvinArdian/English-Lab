@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { Mic, Square, Info } from "lucide-react";
 import { VOCABULARY, getWord } from "@/data/vocabulary";
 import { SpeakButton } from "@/components/SpeakButton";
@@ -27,7 +27,26 @@ type Status = "idle" | "requesting" | "recording" | "done" | "error";
 function PracticePage() {
   const { word: wordParam } = Route.useSearch();
   const navigate = useNavigate({ from: "/practice" });
-  const word = (wordParam ? getWord(wordParam) : undefined) ?? VOCABULARY[0]!;
+  
+  const currentWord = (wordParam ? getWord(wordParam) : undefined) ?? VOCABULARY[0]!;
+
+  // Ambil daftar topik unik dari VOCABULARY
+  const topics = useMemo(() => {
+    const set = new Set(VOCABULARY.map((w) => (w as any).topic || "Umum"));
+    return Array.from(set) as string[];
+  }, []);
+
+  // State untuk topik yang dipilih (default ke topik kata saat ini)
+  const [selectedTopic, setSelectedTopic] = useState<string>(
+    (currentWord as any).topic || topics[0] || "Umum"
+  );
+
+  // Filter kata berdasarkan topik yang dipilih
+  const filteredWords = useMemo(() => {
+    return VOCABULARY.filter((w) => ((w as any).topic || "Umum") === selectedTopic);
+  }, [selectedTopic]);
+
+  const word = filteredWords.find((w) => w.id === currentWord.id) ?? filteredWords[0] ?? currentWord;
   const { addSession } = useProgress();
 
   const [status, setStatus] = useState<Status>("idle");
@@ -37,13 +56,19 @@ function PracticePage() {
   const recRef = useRef<MediaRecorder | null>(null);
   const startRef = useRef(0);
 
+  // Jika topik berubah, otomatis arahkan ke kata pertama di topik tersebut jika kata aktif tidak sesuai
+  useEffect(() => {
+    if (!filteredWords.some((w) => w.id === word.id) && filteredWords[0]) {
+      navigate({ search: { word: filteredWords[0].id } });
+    }
+  }, [selectedTopic]);
+
   useEffect(() => {
     if (status !== "recording") return;
     const t = setInterval(() => setSeconds(Math.round((Date.now() - startRef.current) / 1000)), 250);
     return () => clearInterval(t);
   }, [status]);
 
-  // Reset when the word changes
   useEffect(() => {
     recRef.current?.state === "recording" && recRef.current.stop();
     setStatus("idle");
@@ -93,17 +118,35 @@ function PracticePage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="font-display text-4xl text-foreground">Latihan Pengucapan</h1>
-      <p className="mt-2 text-muted-foreground">1. Dengarkan contoh. 2. Rekam suaramu. 3. Putar ulang dan bandingkan.</p>
+      <p className="mt-2 text-muted-foreground">1. Pilih Topik & Kata. 2. Dengarkan & Rekam. 3. Putar ulang.</p>
 
-      <label className="mt-6 block text-sm font-semibold text-foreground" htmlFor="word-select">Pilih kata</label>
-      <select
-        id="word-select"
-        className="mt-1 w-full rounded-xl border bg-card px-4 py-3 text-foreground sm:w-64"
-        value={word.id}
-        onChange={(e) => navigate({ search: { word: e.target.value } })}
-      >
-        {VOCABULARY.map((w) => <option key={w.id} value={w.id}>{w.word}</option>)}
-      </select>
+      {/* Pilihan Topik */}
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="block text-sm font-semibold text-foreground" htmlFor="topic-select">Pilih Topik</label>
+          <select
+            id="topic-select"
+            className="mt-1 w-full rounded-xl border bg-card px-4 py-3 text-foreground"
+            value={selectedTopic}
+            onChange={(e) => setSelectedTopic(e.target.value)}
+          >
+            {topics.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </div>
+
+        {/* Pilihan Kata berdasarkan Topik */}
+        <div>
+          <label className="block text-sm font-semibold text-foreground" htmlFor="word-select">Pilih Kata</label>
+          <select
+            id="word-select"
+            className="mt-1 w-full rounded-xl border bg-card px-4 py-3 text-foreground"
+            value={word.id}
+            onChange={(e) => navigate({ search: { word: e.target.value } })}
+          >
+            {filteredWords.map((w) => <option key={w.id} value={w.id}>{w.word}</option>)}
+          </select>
+        </div>
+      </div>
 
       <section className="card mt-6 text-center">
         <p className="font-display text-5xl text-foreground md:text-6xl" lang="en">{word.word}</p>
@@ -136,7 +179,7 @@ function PracticePage() {
       <div className="mt-6 flex gap-3 rounded-2xl border bg-muted p-4 text-sm text-muted-foreground">
         <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
         <p>
-          <strong className="text-foreground">Catatan:</strong> Rekaman hanya untuk didengar ulang dan dibandingkan sendiri. PronounceUp belum menilai pengucapan secara otomatis, dan rekaman tidak dikirim ke mana pun.
+          <strong className="text-foreground">Catatan:</strong> Rekaman hanya untuk didengar ulang dan dibandingkan sendiri. PronounceUp belum menilai pengucapan secara otomatis.
         </p>
       </div>
     </div>
