@@ -111,6 +111,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="id">
       <head>
         <HeadContent />
+        <link rel="manifest" href="/manifest.json" />
       </head>
       <body>
         {children}
