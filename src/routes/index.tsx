@@ -32,7 +32,7 @@ function Index() {
             Speak English with Confidence!
           </h1>
           <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-            PronounceUp membantu kamu melatih pengucapan dan kosakata bahasa Inggris langkah demi langkah — dengarkan, tirukan, dan rekam suaramu sendiri.
+            EnglishLab membantu kamu melatih pengucapan dan kosakata bahasa Inggris langkah demi langkah — dengarkan, tirukan, dan rekam suaramu sendiri.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/practice" className="btn-primary">Mulai Berlatih <ArrowRight className="h-4 w-4" /></Link>
