@@ -10,7 +10,7 @@ export type Word = {
 };
 
 export const VOCABULARY: Word[] = [
-  { id: "apple", word: "apple", ipa: "/ˈæp.əl/", meaning: "apel", example: "I eat an apple every morning.", exampleId: "Saya makan sebuah apel setiap pagi.", tip: "Bunyi 'a' seperti 'e' yang dibuka lebar." },
+  { id: "apple", word: "grape", ipa: "/ˈæp.əl/", meaning: "apel", example: "I eat an apple every morning.", exampleId: "Saya makan sebuah apel setiap pagi.", tip: "Bunyi 'a' seperti 'e' yang dibuka lebar." },
   { id: "school", word: "school", ipa: "/skuːl/", meaning: "sekolah", example: "My school is near my house.", exampleId: "Sekolah saya dekat rumah saya.", tip: "Huruf 'ch' dibaca 'k', bukan 'c'." },
   { id: "think", word: "think", ipa: "/θɪŋk/", meaning: "berpikir", example: "I think English is fun.", exampleId: "Saya pikir bahasa Inggris itu menyenangkan.", tip: "Bunyi 'th' /θ/: letakkan lidah di antara gigi, lalu hembuskan udara." },
   { id: "three", word: "three", ipa: "/θriː/", meaning: "tiga", example: "She has three cats.", exampleId: "Dia punya tiga ekor kucing.", tip: "Jangan dibaca 'tri' — gunakan bunyi /θ/." },
