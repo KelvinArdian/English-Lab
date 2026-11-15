@@ -9,9 +9,9 @@ import { LearningRecommendations } from "@/components/LearningRecommendations";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PronounceUp — Belajar Pengucapan Bahasa Inggris" },
+      { title: "EnglishLab — Belajar Pengucapan Bahasa Inggris" },
       { name: "description", content: "Latih pengucapan dan kosakata bahasa Inggris dengan percaya diri. Dibuat untuk pelajar Indonesia." },
-      { property: "og:title", content: "PronounceUp — Speak English with Confidence" },
+      { property: "og:title", content: "EnglishLab — Speak English with Confidence" },
       { property: "og:description", content: "Latihan pengucapan dan kosakata bahasa Inggris untuk pelajar Indonesia." },
     ],
   }),
