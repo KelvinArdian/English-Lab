@@ -3,11 +3,11 @@ import { answersSchema, profileSchema, sessionSchema, wordSchema, importSchema }
 
 describe("input validation", () => {
   it("rejects unknown word ids", () => expect(wordSchema.safeParse({ wordId: "hack", reviewed: true }).success).toBe(false));
-  it("accepts known word ids", () => expect(wordSchema.safeParse({ wordId: "apple", reviewed: true }).success).toBe(true));
+  it("accepts known word ids", () => expect(wordSchema.safeParse({ wordId: "birthday", reviewed: true }).success).toBe(true));
   it("practice duration must be 1–600 seconds", () => {
-    expect(sessionSchema.safeParse({ wordId: "apple", durationSec: 0 }).success).toBe(false);
-    expect(sessionSchema.safeParse({ wordId: "apple", durationSec: 601 }).success).toBe(false);
-    expect(sessionSchema.safeParse({ wordId: "apple", durationSec: 30 }).success).toBe(true);
+    expect(sessionSchema.safeParse({ wordId: "birthday", durationSec: 0 }).success).toBe(false);
+    expect(sessionSchema.safeParse({ wordId: "birthday", durationSec: 601 }).success).toBe(false);
+    expect(sessionSchema.safeParse({ wordId: "birthday", durationSec: 30 }).success).toBe(true);
   });
   it("empty assessment submission is rejected", () => expect(answersSchema.safeParse({ answers: {} }).success).toBe(false));
   it("assessment answers to unknown questions are rejected", () => expect(answersSchema.safeParse({ answers: { zz: 1 } }).success).toBe(false));
