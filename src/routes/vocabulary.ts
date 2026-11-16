@@ -31,8 +31,8 @@ export const TOPICS_LIST = [
   "School",
 ] as const;
 
-// Seluruh 600 kosakata dari 12 topik
-const COMPACT_VOCAB: Record<string, string> = {
+// Seluruh 600 kosakata dari 12 topik (masing-masing 50 kosakata)
+export const COMPACT_VOCAB: Record<string, string> = {
   Birthday: "birthday=ulang tahun=/ˈbɜːrθ.deɪ/|birth=kelahiran=/bɜːrθ/|born=lahir=/bɔːrn/|anniversary=hari jadi=/ˌæn.ɪˈvɜːr.sər.i/|celebration=perayaan=/ˌsel.əˈbreɪ.ʃən/|celebrate=merayakan=/ˈsel.ə.breɪt/|party=pesta=/ˈpɑːr.ti/|age=usia=/eɪdʒ/|year=tahun=/jɪr/|candle=lilin=/ˈkæn.dəl/|cake=kue=/keɪk/|wish=harapan=/wɪʃ/|gift=hadiah=/ɡɪft/|present=kado=/ˈprez.ənt/|surprise=kejutan=/sərˈpraɪz/|invitation=undangan=/ˌɪn.vɪˈteɪ.ʃən/|guest=tamu=/ɡest/|host=tuan rumah=/hoʊst/|hostess=nyonya rumah=/ˈhoʊ.stəs/|balloon=balon=/bəˈluːn/|decoration=dekorasi=/ˌdek.əˈreɪ.ʃən/|banner=spanduk=/ˈbæn.ər/|confetti=konfeti=/kənˈfet.i/|song=lagu=/sɔːŋ/|greeting=ucapan=/ˈɡriː.tɪŋ/|card=kartu=/kɑːrd/|date=tanggal=/deɪt/|month=bulan=/mʌnθ/|day=hari=/deɪ/|special=istimewa=/ˈspeʃ.əl/|memorable=berkesan=/ˈmem.ər.ə.bəl/|tradition=tradisi=/trəˈdɪʃ.ən/|custom=adat=/ˈkʌs.təm/|occasion=kesempatan=/əˈkeɪ.ʒən/|event=acara=/ɪˈvent/|joy=sukacita=/dʒɔɪ/|happiness=kebahagiaan=/ˈhæp.i.nəs/|fun=keseruan=/fʌn/|cheer=sorak-sorai=/tʃɪr/|toast=bersulang=/toʊst/|blessing=berkat=/ˈbles.ɪŋ/|memory=kenangan=/ˈmem.ər.i/|milestone=tonggak penting=/ˈmaɪl.stoʊn/|birthday boy=anak laki-laki yang berulang tahun=/ˈbɜːrθ.deɪ bɔɪ/|birthday girl=anak perempuan yang berulang tahun=/ˈbɜːrθ.deɪ ɡɜːrl/|birthday person=orang yang berulang tahun=/ˈbɜːrθ.deɪ ˈpɜːr.sən/|birthday month=bulan ulang tahun=/ˈbɜːrθ.deɪ mʌnθ/|birthday party=pesta ulang tahun=/ˈbɜːrθ.deɪ ˈpɑːr.ti/|birthday wish=harapan ulang tahun=/ˈbɜːrθ.deɪ wɪʃ/|birthday card=kartu ulang tahun=/ˈbɜːrθ.deɪ kɑːrd/",
   Technology: "technology=teknologi=/tekˈnɑː.lə.dʒi/|technique=teknik=/tekˈniːk/|science=ilmu pengetahuan=/ˈsaɪ.əns/|engineering=rekayasa=/ˌen.dʒɪˈnɪr.ɪŋ/|innovation=inovasi=/ˌɪn.əˈveɪ.ʃən/|invention=penemuan=/ɪnˈven.ʃən/|inventor=penemu=/ɪnˈven.tər/|discovery=temuan=/dɪˈskʌv.ər.i/|research=penelitian=/ˈriː.sɜːrtʃ/|development=pengembangan=/dɪˈvel.əp.mənt/|progress=kemajuan=/ˈprɑː.ɡres/|advance=maju=/ədˈvæns/|modern=modern=/ˈmɑː.dərn/|digital=digital=/ˈdɪdʒ.ɪ.təl/|analog=analog=/ˈæn.ə.lɔːɡ/|electronic=elektronik=/ɪˌlekˈtrɑː.nɪk/|automatic=otomatis=/ˌɔː.təˈmæt.ɪk/|manual=manual=/ˈmæn.ju.əl/|mechanical=mekanis=/məˈkæn.ɪ.kəl/|smart=pintar=/smɑːrt/|intelligent=cerdas=/ɪnˈtel.ə.dʒənt/|efficient=efisien=/ɪˈfɪʃ.ənt/|reliable=andal=/rɪˈlaɪ.ə.bəl/|advanced=canggih=/ədˈvænst/|latest=terbaru=/ˈleɪ.tɪst/|upgrade=peningkatan=/ˈʌp.ɡreɪd/|update=pembaruan=/ˈʌp.deɪt/|version=versi=/ˈvɜːr.ʒən/|release=rilis=/rɪˈliːs/|launch=peluncuran=/lɔːntʃ/|prototype=prototipe=/ˈproʊ.tə.taɪp/|model=model=/ˈmɑː.dəl/|system=sistem=/ˈsɪs.təm/|device=perangkat=/dɪˈvaɪs/|machine=mesin=/məˈʃiːn/|tool=alat=/tuːl/|equipment=peralatan=/ɪˈkwɪp.mənt/|instrument=instrumen=/ˈɪn.strə.mənt/|appliance=peralatan rumah tangga=/əˈplaɪ.əns/|gadget=gawai=/ˈɡædʒ.ɪt/|feature=fitur=/ˈfiː.tʃər/|function=fungsi=/ˈfʌŋk.ʃən/|specification=spesifikasi=/ˌspes.ə.fɪˈkeɪ.ʃən/|performance=kinerja=/pərˈfɔːr.məns/|capacity=kapasitas=/kəˈpæs.ə.ti/|speed=kecepatan=/spiːd/|power=daya=/ˈpaʊ.ər/|energy=energi=/ˈen.ər.dʒi/|signal=sinyal=/ˈsɪɡ.nəl/|automation=otomatisasi=/ˌɔː.təˈmeɪ.ʃən/",
   Hospital: "hospital=rumah sakit=/ˈhɑː.spɪ.təl/|clinic=klinik=/ˈklɪn.ɪk/|doctor=dokter=/ˈdɑːk.tər/|nurse=perawat=/nɜːrs/|patient=pasien=/ˈpeɪ.ʃənt/|surgeon=ahli bedah=/ˈsɜːr.dʒən/|specialist=dokter spesialis=/ˈspeʃ.əl.ɪst/|midwife=bidan=/ˈmɪd.waɪf/|pharmacist=apoteker=/ˈfɑːr.mə.sɪst/|paramedic=petugas medis darurat=/ˌpær.əˈmed.ɪk/|ambulance=ambulans=/ˈæm.bjə.ləns/|emergency room=unit gawat darurat=/ɪˈmɜːr.dʒən.si ruːm/|ward=bangsal=/wɔːrd/|waiting room=ruang tunggu=/ˈweɪ.tɪŋ ruːm/|operating room=ruang operasi=/ˈɑː.pə.reɪ.tɪŋ ruːm/|intensive care unit=ruang perawatan intensif=/ɪnˈten.sɪv ker ˈjuː.nɪt/|reception=resepsionis=/rɪˈsep.ʃən/|appointment=janji temu=/əˈpɔɪnt.mənt/|registration=pendaftaran=/ˌredʒ.ɪˈstreɪ.ʃən/|medical record=rekam medis=/ˈmed.ɪ.kəl ˈrek.ərd/|prescription=resep=/prɪˈskrɪp.ʃən/|pharmacy=apotek=/ˈfɑːr.mə.si/|medicine=obat=/ˈmed.ɪ.sən/|tablet=tablet=/ˈtæb.lət/|injection=suntikan=/ɪnˈdʒek.ʃən/|syringe=alat suntik=/səˈrɪndʒ/|bandage=perban=/ˈbæn.dɪdʒ/|stretcher=tandu=/ˈstretʃ.ər/|wheelchair=kursi roda=/ˈwiːl.tʃer/|crutches=kruk=/ˈkrʌtʃ.ɪz/|thermometer=termometer=/θərˈmɑː.mə.tər/|stethoscope=stetoskop=/ˈsteθ.ə.skoʊp/|X-ray=sinar-X=/ˈeks.reɪ/|blood test=tes darah=/blʌd test/|blood pressure=tekanan darah=/blʌd ˈpreʃ.ər/|symptom=gejala=/ˈsɪmp.təm/|diagnosis=diagnosis=/ˌdaɪ.əɡˈnoʊ.sɪs/|treatment=pengobatan=/ˈtriːt.mənt/|surgery=operasi=/ˈsɜːr.dʒər.i/|fever=demam=/ˈfiː.vər/|cough=batuk=/kɔːf/|headache=sakit kepala=/ˈhed.eɪk/|infection=infeksi=/ɪnˈfek.ʃən/|allergy=alergi=/ˈæl.ər.dʒi/|fracture=patah tulang=/ˈfræk.tʃər/|wound=luka=/wuːnd/|recovery=pemulihan=/rɪˈkʌv.ər.i/|vaccine=vaksin=/vækˈsiːn/|insurance=asuransi=/ɪnˈʃʊr.əns/|discharge=pemulangan pasien=/ˈdɪs.tʃɑːrdʒ/",
@@ -73,9 +73,25 @@ export const VOCABULARY: Word[] = Object.entries(COMPACT_VOCAB).flatMap(
         meaning,
         translation: meaning,
         indonesian: meaning,
-        example: 'Let us practice saying "' + word + '" in a conversation about ' + topic.toLowerCase() + ".",
-        exampleId: meaning + ' — Mari berlatih mengucapkan "' + word + '" dalam topik ' + topic + ".",
-        tip: "Ucapkan '" + word + "' (" + ipa + ") dengan artikulasi suku kata yang jelas.",
+        example:
+          'Let us practice saying "' +
+          word +
+          '" in a conversation about ' +
+          topic.toLowerCase() +
+          ".",
+        exampleId:
+          meaning +
+          ' — Mari berlatih mengucapkan "' +
+          word +
+          '" dalam topik ' +
+          topic +
+          ".",
+        tip:
+          "Ucapkan '" +
+          word +
+          "' (" +
+          ipa +
+          ") dengan artikulasi suku kata yang jelas.",
       };
     })
 );
