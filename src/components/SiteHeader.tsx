@@ -40,8 +40,9 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
-        <Link to="/" className="font-display text-2xl text-foreground">
-          Pronounce<span className="text-primary">Up</span>
+        <Link to="/" className="flex items-center gap-2 font-display text-2xl text-foreground">
+          <img src="/logo.png" alt="" width={36} height={36} className="h-9 w-9 rounded-lg" />
+          <span>English<span className="text-primary">Lab</span></span>
         </Link>
         <nav className="hidden gap-1 lg:flex" aria-label="Navigasi utama">
           {NAV.map((n) => (
