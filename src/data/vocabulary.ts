@@ -104,3 +104,52 @@ export function getWord(idOrWord?: string): Word | undefined {
     VOCABULARY.find((w) => w.word.toLowerCase() === q)
   );
 }
+
+
+/* ------------------------------------------------------------------
+ * Export di bawah ini DIPAKAI file lain (beranda, progres, jalur belajar,
+ * tes penempatan, Kata Hari Ini, dsb). Jangan dihapus, kalau tidak build gagal.
+ * ------------------------------------------------------------------ */
+
+export type Lesson = {
+  id: string;
+  title: string;
+  level: string;
+  description: string;
+  wordIds: string[];
+};
+
+// id pelajaran ("daily-words", "th-sound", "silent-syllables") dipakai
+// oleh learning-path.ts, assessment-scoring.ts dan database — jangan diganti.
+// Semua wordIds di bawah sudah dicek ada di VOCABULARY.
+export const LESSONS: Lesson[] = [
+  {
+    id: "daily-words",
+    title: "Kata Sehari-hari",
+    level: "Pemula",
+    description: "Kata-kata yang sering dipakai dalam aktivitas harian.",
+    wordIds: ["breakfast", "commute", "traffic", "school"],
+  },
+  {
+    id: "th-sound",
+    title: "Bunyi TH",
+    level: "Pemula",
+    description: "Latih bunyi /θ/ dan /ð/ yang sering sulit bagi penutur Indonesia.",
+    wordIds: ["birth", "month", "father", "mother", "weather"],
+  },
+  {
+    id: "silent-syllables",
+    title: "Suku Kata yang Hilang",
+    level: "Pemula",
+    description: "Beberapa kata Inggris diucapkan lebih singkat daripada tulisannya.",
+    wordIds: ["family", "camera", "restaurant"],
+  },
+];
+
+/** Kata Hari Ini: berganti tiap hari, sama untuk semua orang di hari yang sama. */
+export function wordOfTheDay(date: Date = new Date()): Word {
+  const dayNumber = Math.floor(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000
+  );
+  return VOCABULARY[dayNumber % VOCABULARY.length]!;
+}
