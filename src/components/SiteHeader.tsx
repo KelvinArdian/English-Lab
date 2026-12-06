@@ -13,6 +13,7 @@ const NAV = [
   { to: "/word-of-the-day", label: "Kata Hari Ini" },
   { to: "/progress", label: "Progres" },
   { to: "/assessment", label: "Tes Penempatan" },
+  { to: "/topup", label: "Top Up" },
 ] as const;
 
 function AccountArea({ onNavigate }: { onNavigate?: () => void }) {
