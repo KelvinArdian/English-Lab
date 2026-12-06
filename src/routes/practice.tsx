@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, useMemo } from "react";
+import { toast } from "sonner";
 import {
   Mic,
   Square,
@@ -17,10 +18,16 @@ import {
   ShoppingBag,
   MapPin,
   GraduationCap,
+  Coins,
+  Lock,
+  CheckCircle2,
+  Sparkles,
+  X,
 } from "lucide-react";
 import { VOCABULARY, getWord } from "@/data/vocabulary";
 import { SpeakButton } from "@/components/SpeakButton";
 import { useProgress } from "@/lib/progress-store";
+import { Button } from "@/components/ui/button";
 
 type Search = { word?: string | undefined };
 
@@ -30,7 +37,7 @@ export const Route = createFileRoute("/practice")({
   }),
   head: () => ({
     meta: [
-      { title: "Latihan Pengucapan — PronounceUp" },
+      { title: "Latihan Pengucapan — EnglishLab" },
       {
         name: "description",
         content: "Dengarkan, tirukan, dan rekam pengucapan kata bahasa Inggris.",
@@ -41,6 +48,47 @@ export const Route = createFileRoute("/practice")({
 });
 
 type Status = "idle" | "requesting" | "recording" | "done" | "error";
+
+const INITIAL_FREE_CREDITS = 5;
+const CREDITS_STORAGE_KEY = "englishlab_practice_credits";
+
+type CreditPackage = {
+  id: string;
+  name: string;
+  credits: number;
+  priceLabel: string;
+  perCreditLabel: string;
+  popular?: boolean;
+  description: string;
+};
+
+const CREDIT_PACKAGES: CreditPackage[] = [
+  {
+    id: "starter",
+    name: "Paket Starter",
+    credits: 15,
+    priceLabel: "Rp 10.000",
+    perCreditLabel: "Rp 667 / latihan",
+    description: "Cocok untuk latihan rutin mingguan.",
+  },
+  {
+    id: "popular",
+    name: "Paket Populer",
+    credits: 50,
+    priceLabel: "Rp 25.000",
+    perCreditLabel: "Rp 500 / latihan",
+    popular: true,
+    description: "Paling hemat untuk menguasai beberapa topik sekaligus.",
+  },
+  {
+    id: "pro",
+    name: "Paket Intensif",
+    credits: 200,
+    priceLabel: "Rp 59.000",
+    perCreditLabel: "Rp 295 / latihan",
+    description: "Untuk persiapan ujian dan latihan pengucapan penuh.",
+  },
+];
 
 const TOPICS = [
   { name: "Birthday", icon: Gift },
@@ -89,6 +137,44 @@ function PracticePage() {
 
   const { addSession } = useProgress();
 
+  // State kredit latihan (SSR-safe via useEffect)
+  const [credits, setCredits] = useState<number>(INITIAL_FREE_CREDITS);
+  const [creditsReady, setCreditsReady] = useState(false);
+  const [showTopUp, setShowTopUp] = useState(false);
+  const [selectedPkgId, setSelectedPkgId] = useState<string>("popular");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const raw = window.localStorage.getItem(CREDITS_STORAGE_KEY);
+    if (raw !== null && !Number.isNaN(Number(raw))) {
+      setCredits(Math.max(0, Math.floor(Number(raw))));
+    } else {
+      window.localStorage.setItem(
+        CREDITS_STORAGE_KEY,
+        String(INITIAL_FREE_CREDITS)
+      );
+      setCredits(INITIAL_FREE_CREDITS);
+    }
+    setCreditsReady(true);
+  }, []);
+
+  function updateCredits(nextValue: number) {
+    const safeValue = Math.max(0, Math.floor(nextValue));
+    setCredits(safeValue);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(CREDITS_STORAGE_KEY, String(safeValue));
+    }
+  }
+
+  function handleActivatePackage(pkg: CreditPackage) {
+    const nextTotal = credits + pkg.credits;
+    updateCredits(nextTotal);
+    setShowTopUp(false);
+    toast.success(
+      `${pkg.name} aktif! +${pkg.credits} kredit ditambahkan. Total kredit: ${nextTotal}.`
+    );
+  }
+
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -121,6 +207,12 @@ function PracticePage() {
 
   async function start() {
     setError("");
+    if (credits <= 0) {
+      setShowTopUp(true);
+      toast.error("Kredit latihanmu habis. Pilih paket kredit untuk melanjutkan.");
+      return;
+    }
+
     if (
       !navigator.mediaDevices?.getUserMedia ||
       typeof MediaRecorder === "undefined"
@@ -151,6 +243,7 @@ function PracticePage() {
       setSeconds(0);
       setAudioUrl(null);
       rec.start();
+      updateCredits(credits - 1);
       setStatus("recording");
     } catch {
       setStatus("error");
@@ -162,15 +255,149 @@ function PracticePage() {
     recRef.current?.stop();
   }
 
+  const creditBadge = (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3 shadow-xs">
+      <div className="flex items-center gap-2.5">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <Coins className="h-5 w-5" aria-hidden />
+        </div>
+        <div>
+          <p className="text-xs text-muted-foreground">Sisa Kredit Latihan</p>
+          <p className="text-sm font-bold text-foreground">
+            {creditsReady ? `${credits} Kredit` : "Memuat..."}
+            <span className="ml-1.5 font-normal text-muted-foreground">
+              (1 kredit / sesi rekaman)
+            </span>
+          </p>
+        </div>
+      </div>
+      <Button
+        type="button"
+        size="sm"
+        variant={credits <= 0 ? "default" : "outline"}
+        onClick={() => setShowTopUp(true)}
+      >
+        <Sparkles className="h-3.5 w-3.5" aria-hidden />
+        {credits <= 0 ? "Isi Kredit Sekarang" : "Tambah Kredit"}
+      </Button>
+    </div>
+  );
+
+  const topUpModal = showTopUp && (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="topup-title"
+    >
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border bg-background p-6 shadow-xl">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <span className="chip">Akses Latihan Berbayar</span>
+            <h2
+              id="topup-title"
+              className="mt-2 font-display text-2xl text-foreground"
+            >
+              Isi Kredit Latihan Pengucapan
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Setiap sesi rekaman membutuhkan 1 kredit. Pilih paket kredit di bawah untuk melanjutkan latihan.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowTopUp(false)}
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+            aria-label="Tutup jendela isi kredit"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          {CREDIT_PACKAGES.map((pkg) => {
+            const active = selectedPkgId === pkg.id;
+            return (
+              <button
+                key={pkg.id}
+                type="button"
+                onClick={() => setSelectedPkgId(pkg.id)}
+                className={`relative flex flex-col items-start rounded-2xl border p-4 text-left transition-all cursor-pointer ${
+                  active
+                    ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                    : "bg-card hover:border-primary/50"
+                }`}
+              >
+                {pkg.popular && (
+                  <span className="mb-2 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-foreground">
+                    Terlaris
+                  </span>
+                )}
+                <p className="font-semibold text-foreground">{pkg.name}</p>
+                <p className="mt-1 font-display text-2xl text-primary">
+                  {pkg.credits} Kredit
+                </p>
+                <p className="mt-1 text-base font-bold text-foreground">
+                  {pkg.priceLabel}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {pkg.perCreditLabel}
+                </p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {pkg.description}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        {(() => {
+          const chosen =
+            CREDIT_PACKAGES.find((p) => p.id === selectedPkgId) ??
+            CREDIT_PACKAGES[1]!;
+          return (
+            <div className="mt-6 rounded-xl border bg-muted/50 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs text-muted-foreground">Paket dipilih</p>
+                  <p className="font-semibold text-foreground">
+                    {chosen.name} ({chosen.credits} Kredit) — {chosen.priceLabel}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  onClick={() => handleActivatePackage(chosen)}
+                >
+                  <CheckCircle2 className="h-4 w-4" aria-hidden />
+                  Aktifkan Paket (Simulasi Bayar)
+                </Button>
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Catatan: Tombol di atas menggunakan simulasi pembayaran instan untuk uji coba. Untuk pembayaran nyata, hubungkan ke QRIS, Midtrans, atau konfirmasi WhatsApp admin.
+              </p>
+            </div>
+          );
+        })()}
+      </div>
+    </div>
+  );
+
   if (!selectedTopic) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-10">
-        <h1 className="font-display text-4xl text-foreground">
-          Latihan Pengucapan
-        </h1>
-        <p className="mt-2 text-muted-foreground">
-          Pilih topik terlebih dahulu untuk mulai berlatih pengucapan kata.
-        </p>
+        {topUpModal}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="font-display text-4xl text-foreground">
+              Latihan Pengucapan
+            </h1>
+            <p className="mt-2 text-muted-foreground">
+              Pilih topik terlebih dahulu untuk mulai berlatih pengucapan kata.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5">{creditBadge}</div>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {TOPICS.map((t) => {
@@ -213,6 +440,8 @@ function PracticePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      {topUpModal}
+
       <button
         type="button"
         onClick={() => {
@@ -224,11 +453,13 @@ function PracticePage() {
         <ArrowLeft className="h-4 w-4" /> Ganti Topik
       </button>
 
+      <div className="mb-6">{creditBadge}</div>
+
       <h1 className="font-display text-4xl text-foreground">
         Latihan: {selectedTopic}
       </h1>
       <p className="mt-2 text-muted-foreground">
-        1. Pilih kata. 2. Dengarkan contoh. 3. Rekam & bandingkan.
+        1. Pilih kata. 2. Dengarkan contoh. 3. Rekam & bandingkan (1 kredit per sesi rekaman).
       </p>
 
       <div className="mt-6">
@@ -276,7 +507,25 @@ function PracticePage() {
         </div>
 
         <div className="mt-8 border-t pt-6">
-          {status === "recording" ? (
+          {credits <= 0 && status !== "recording" ? (
+            <div className="mx-auto max-w-md rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-center dark:border-amber-900/60 dark:bg-amber-950/30">
+              <p className="flex items-center justify-center gap-1.5 text-sm font-semibold text-amber-950 dark:text-amber-100">
+                <Lock className="h-4 w-4" aria-hidden />
+                Kredit Latihan Habis
+              </p>
+              <p className="mt-1 text-xs text-amber-900/80 dark:text-amber-200/80">
+                Kamu membutuhkan minimal 1 kredit untuk mulai merekam dan menyimpan sesi latihan.
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowTopUp(true)}
+                className="btn-primary mt-3"
+              >
+                <Coins className="h-4 w-4" aria-hidden />
+                Isi Kredit Sekarang
+              </button>
+            </div>
+          ) : status === "recording" ? (
             <button className="btn-danger" onClick={stop}>
               <Square className="h-4 w-4" /> Berhenti merekam
             </button>
@@ -290,8 +539,8 @@ function PracticePage() {
               {status === "requesting"
                 ? "Meminta izin mikrofon..."
                 : status === "done"
-                ? "Rekam lagi"
-                : "Mulai merekam"}
+                ? "Rekam lagi (1 Kredit)"
+                : "Mulai merekam (1 Kredit)"}
             </button>
           )}
           <p className="mt-3 text-sm" aria-live="polite">
@@ -322,8 +571,8 @@ function PracticePage() {
       <div className="mt-6 flex gap-3 rounded-2xl border bg-muted p-4 text-sm text-muted-foreground">
         <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
         <p>
-          <strong className="text-foreground">Catatan:</strong> Rekaman hanya
-          untuk didengar ulang dan dibandingkan sendiri.
+          <strong className="text-foreground">Catatan:</strong> Setiap akun mendapatkan{" "}
+          {INITIAL_FREE_CREDITS} kredit gratis di awal. Rekaman hanya untuk didengar ulang dan dibandingkan sendiri.
         </p>
       </div>
     </div>
