@@ -9,6 +9,7 @@ const NAV = [
   { to: "/vocabulary", label: "Kosakata" },
   { to: "/practice", label: "Latihan" },
   { to: "/learning", label: "Jalur Belajar" },
+  { to: "/materi-umum", label: "Materi Umum" },
   { to: "/word-of-the-day", label: "Kata Hari Ini" },
   { to: "/progress", label: "Progres" },
   { to: "/assessment", label: "Tes Penempatan" },
