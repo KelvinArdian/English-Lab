@@ -30,8 +30,6 @@ import { Route as ApiSpeakingChatRouteImport } from './routes/api/speaking/chat'
 import { Route as ApiSpeakingSpeechRouteImport } from './routes/api/speaking/speech'
 import { Route as ApiSpeakingTranscribeRouteImport } from './routes/api/speaking/transcribe'
 import { Route as ApiTopupAdminRouteImport } from './routes/api/topup/admin'
-import { Route as ApiTopupCheckoutRouteImport } from './routes/api/topup/checkout'
-import { Route as ApiTopupWebhookRouteImport } from './routes/api/topup/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -137,16 +135,6 @@ const ApiTopupAdminRoute = ApiTopupAdminRouteImport.update({
   path: '/api/topup/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiTopupCheckoutRoute = ApiTopupCheckoutRouteImport.update({
-  id: '/api/topup/checkout',
-  path: '/api/topup/checkout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiTopupWebhookRoute = ApiTopupWebhookRouteImport.update({
-  id: '/api/topup/webhook',
-  path: '/api/topup/webhook',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -169,8 +157,6 @@ export interface FileRoutesByFullPath {
   '/api/speaking/speech': typeof ApiSpeakingSpeechRoute
   '/api/speaking/transcribe': typeof ApiSpeakingTranscribeRoute
   '/api/topup/admin': typeof ApiTopupAdminRoute
-  '/api/topup/checkout': typeof ApiTopupCheckoutRoute
-  '/api/topup/webhook': typeof ApiTopupWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -192,8 +178,6 @@ export interface FileRoutesByTo {
   '/api/speaking/speech': typeof ApiSpeakingSpeechRoute
   '/api/speaking/transcribe': typeof ApiSpeakingTranscribeRoute
   '/api/topup/admin': typeof ApiTopupAdminRoute
-  '/api/topup/checkout': typeof ApiTopupCheckoutRoute
-  '/api/topup/webhook': typeof ApiTopupWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -218,8 +202,6 @@ export interface FileRoutesById {
   '/api/speaking/speech': typeof ApiSpeakingSpeechRoute
   '/api/speaking/transcribe': typeof ApiSpeakingTranscribeRoute
   '/api/topup/admin': typeof ApiTopupAdminRoute
-  '/api/topup/checkout': typeof ApiTopupCheckoutRoute
-  '/api/topup/webhook': typeof ApiTopupWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -244,8 +226,6 @@ export interface FileRouteTypes {
     | '/api/speaking/speech'
     | '/api/speaking/transcribe'
     | '/api/topup/admin'
-    | '/api/topup/checkout'
-    | '/api/topup/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -267,8 +247,6 @@ export interface FileRouteTypes {
     | '/api/speaking/speech'
     | '/api/speaking/transcribe'
     | '/api/topup/admin'
-    | '/api/topup/checkout'
-    | '/api/topup/webhook'
   id:
     | '__root__'
     | '/'
@@ -292,8 +270,6 @@ export interface FileRouteTypes {
     | '/api/speaking/speech'
     | '/api/speaking/transcribe'
     | '/api/topup/admin'
-    | '/api/topup/checkout'
-    | '/api/topup/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -314,8 +290,6 @@ export interface RootRouteChildren {
   ApiSpeakingSpeechRoute: typeof ApiSpeakingSpeechRoute
   ApiSpeakingTranscribeRoute: typeof ApiSpeakingTranscribeRoute
   ApiTopupAdminRoute: typeof ApiTopupAdminRoute
-  ApiTopupCheckoutRoute: typeof ApiTopupCheckoutRoute
-  ApiTopupWebhookRoute: typeof ApiTopupWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -467,20 +441,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTopupAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/topup/checkout': {
-      id: '/api/topup/checkout'
-      path: '/api/topup/checkout'
-      fullPath: '/api/topup/checkout'
-      preLoaderRoute: typeof ApiTopupCheckoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/topup/webhook': {
-      id: '/api/topup/webhook'
-      path: '/api/topup/webhook'
-      fullPath: '/api/topup/webhook'
-      preLoaderRoute: typeof ApiTopupWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -529,8 +489,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSpeakingSpeechRoute: ApiSpeakingSpeechRoute,
   ApiSpeakingTranscribeRoute: ApiSpeakingTranscribeRoute,
   ApiTopupAdminRoute: ApiTopupAdminRoute,
-  ApiTopupCheckoutRoute: ApiTopupCheckoutRoute,
-  ApiTopupWebhookRoute: ApiTopupWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
