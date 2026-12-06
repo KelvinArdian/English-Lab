@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AdminTopupRouteImport } from './routes/admin-topup'
 import { Route as LearningRouteImport } from './routes/learning'
 import { Route as MateriUmumRouteImport } from './routes/materi-umum'
 import { Route as TopupRouteImport } from './routes/topup'
@@ -28,6 +29,9 @@ import { Route as AssessmentTakeRouteImport } from './routes/assessment.take'
 import { Route as ApiSpeakingChatRouteImport } from './routes/api/speaking/chat'
 import { Route as ApiSpeakingSpeechRouteImport } from './routes/api/speaking/speech'
 import { Route as ApiSpeakingTranscribeRouteImport } from './routes/api/speaking/transcribe'
+import { Route as ApiTopupAdminRouteImport } from './routes/api/topup/admin'
+import { Route as ApiTopupCheckoutRouteImport } from './routes/api/topup/checkout'
+import { Route as ApiTopupWebhookRouteImport } from './routes/api/topup/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +50,11 @@ const AssessmentRoute = AssessmentRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminTopupRoute = AdminTopupRouteImport.update({
+  id: '/admin-topup',
+  path: '/admin-topup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LearningRoute = LearningRouteImport.update({
@@ -123,11 +132,27 @@ const ApiSpeakingTranscribeRoute = ApiSpeakingTranscribeRouteImport.update({
   path: '/api/speaking/transcribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTopupAdminRoute = ApiTopupAdminRouteImport.update({
+  id: '/api/topup/admin',
+  path: '/api/topup/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTopupCheckoutRoute = ApiTopupCheckoutRouteImport.update({
+  id: '/api/topup/checkout',
+  path: '/api/topup/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTopupWebhookRoute = ApiTopupWebhookRouteImport.update({
+  id: '/api/topup/webhook',
+  path: '/api/topup/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assessment': typeof AssessmentRouteWithChildren
   '/auth': typeof AuthRoute
+  '/admin-topup': typeof AdminTopupRoute
   '/learning': typeof LearningRoute
   '/materi-umum': typeof MateriUmumRoute
   '/topup': typeof TopupRoute
@@ -143,10 +168,14 @@ export interface FileRoutesByFullPath {
   '/api/speaking/chat': typeof ApiSpeakingChatRoute
   '/api/speaking/speech': typeof ApiSpeakingSpeechRoute
   '/api/speaking/transcribe': typeof ApiSpeakingTranscribeRoute
+  '/api/topup/admin': typeof ApiTopupAdminRoute
+  '/api/topup/checkout': typeof ApiTopupCheckoutRoute
+  '/api/topup/webhook': typeof ApiTopupWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/admin-topup': typeof AdminTopupRoute
   '/learning': typeof LearningRoute
   '/materi-umum': typeof MateriUmumRoute
   '/topup': typeof TopupRoute
@@ -162,6 +191,9 @@ export interface FileRoutesByTo {
   '/api/speaking/chat': typeof ApiSpeakingChatRoute
   '/api/speaking/speech': typeof ApiSpeakingSpeechRoute
   '/api/speaking/transcribe': typeof ApiSpeakingTranscribeRoute
+  '/api/topup/admin': typeof ApiTopupAdminRoute
+  '/api/topup/checkout': typeof ApiTopupCheckoutRoute
+  '/api/topup/webhook': typeof ApiTopupWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -169,6 +201,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/assessment': typeof AssessmentRouteWithChildren
   '/auth': typeof AuthRoute
+  '/admin-topup': typeof AdminTopupRoute
   '/learning': typeof LearningRoute
   '/materi-umum': typeof MateriUmumRoute
   '/topup': typeof TopupRoute
@@ -184,6 +217,9 @@ export interface FileRoutesById {
   '/api/speaking/chat': typeof ApiSpeakingChatRoute
   '/api/speaking/speech': typeof ApiSpeakingSpeechRoute
   '/api/speaking/transcribe': typeof ApiSpeakingTranscribeRoute
+  '/api/topup/admin': typeof ApiTopupAdminRoute
+  '/api/topup/checkout': typeof ApiTopupCheckoutRoute
+  '/api/topup/webhook': typeof ApiTopupWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -191,6 +227,7 @@ export interface FileRouteTypes {
     | '/'
     | '/assessment'
     | '/auth'
+    | '/admin-topup'
     | '/learning'
     | '/materi-umum'
     | '/topup'
@@ -206,10 +243,14 @@ export interface FileRouteTypes {
     | '/api/speaking/chat'
     | '/api/speaking/speech'
     | '/api/speaking/transcribe'
+    | '/api/topup/admin'
+    | '/api/topup/checkout'
+    | '/api/topup/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/admin-topup'
     | '/learning'
     | '/materi-umum'
     | '/topup'
@@ -225,12 +266,16 @@ export interface FileRouteTypes {
     | '/api/speaking/chat'
     | '/api/speaking/speech'
     | '/api/speaking/transcribe'
+    | '/api/topup/admin'
+    | '/api/topup/checkout'
+    | '/api/topup/webhook'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/assessment'
     | '/auth'
+    | '/admin-topup'
     | '/learning'
     | '/materi-umum'
     | '/topup'
@@ -246,6 +291,9 @@ export interface FileRouteTypes {
     | '/api/speaking/chat'
     | '/api/speaking/speech'
     | '/api/speaking/transcribe'
+    | '/api/topup/admin'
+    | '/api/topup/checkout'
+    | '/api/topup/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -253,6 +301,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AssessmentRoute: typeof AssessmentRouteWithChildren
   AuthRoute: typeof AuthRoute
+  AdminTopupRoute: typeof AdminTopupRoute
   LearningRoute: typeof LearningRoute
   MateriUmumRoute: typeof MateriUmumRoute
   TopupRoute: typeof TopupRoute
@@ -264,6 +313,9 @@ export interface RootRouteChildren {
   ApiSpeakingChatRoute: typeof ApiSpeakingChatRoute
   ApiSpeakingSpeechRoute: typeof ApiSpeakingSpeechRoute
   ApiSpeakingTranscribeRoute: typeof ApiSpeakingTranscribeRoute
+  ApiTopupAdminRoute: typeof ApiTopupAdminRoute
+  ApiTopupCheckoutRoute: typeof ApiTopupCheckoutRoute
+  ApiTopupWebhookRoute: typeof ApiTopupWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -294,6 +346,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-topup': {
+      id: '/admin-topup'
+      path: '/admin-topup'
+      fullPath: '/admin-topup'
+      preLoaderRoute: typeof AdminTopupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learning': {
@@ -401,6 +460,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSpeakingTranscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/topup/admin': {
+      id: '/api/topup/admin'
+      path: '/api/topup/admin'
+      fullPath: '/api/topup/admin'
+      preLoaderRoute: typeof ApiTopupAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/topup/checkout': {
+      id: '/api/topup/checkout'
+      path: '/api/topup/checkout'
+      fullPath: '/api/topup/checkout'
+      preLoaderRoute: typeof ApiTopupCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/topup/webhook': {
+      id: '/api/topup/webhook'
+      path: '/api/topup/webhook'
+      fullPath: '/api/topup/webhook'
+      preLoaderRoute: typeof ApiTopupWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -436,6 +516,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AssessmentRoute: AssessmentRouteWithChildren,
   AuthRoute: AuthRoute,
+  AdminTopupRoute: AdminTopupRoute,
   LearningRoute: LearningRoute,
   MateriUmumRoute: MateriUmumRoute,
   TopupRoute: TopupRoute,
@@ -447,6 +528,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSpeakingChatRoute: ApiSpeakingChatRoute,
   ApiSpeakingSpeechRoute: ApiSpeakingSpeechRoute,
   ApiSpeakingTranscribeRoute: ApiSpeakingTranscribeRoute,
+  ApiTopupAdminRoute: ApiTopupAdminRoute,
+  ApiTopupCheckoutRoute: ApiTopupCheckoutRoute,
+  ApiTopupWebhookRoute: ApiTopupWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
