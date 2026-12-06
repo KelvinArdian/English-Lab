@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LearningRouteImport } from './routes/learning'
+import { Route as MateriUmumRouteImport } from './routes/materi-umum'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -49,6 +50,11 @@ const AuthRoute = AuthRouteImport.update({
 const LearningRoute = LearningRouteImport.update({
   id: '/learning',
   path: '/learning',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MateriUmumRoute = MateriUmumRouteImport.update({
+  id: '/materi-umum',
+  path: '/materi-umum',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PracticeRoute = PracticeRouteImport.update({
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/assessment': typeof AssessmentRouteWithChildren
   '/auth': typeof AuthRoute
   '/learning': typeof LearningRoute
+  '/materi-umum': typeof MateriUmumRoute
   '/practice': typeof PracticeRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/learning': typeof LearningRoute
+  '/materi-umum': typeof MateriUmumRoute
   '/practice': typeof PracticeRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/assessment': typeof AssessmentRouteWithChildren
   '/auth': typeof AuthRoute
   '/learning': typeof LearningRoute
+  '/materi-umum': typeof MateriUmumRoute
   '/practice': typeof PracticeRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/auth'
     | '/learning'
+    | '/materi-umum'
     | '/practice'
     | '/progress'
     | '/reset-password'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/learning'
+    | '/materi-umum'
     | '/practice'
     | '/progress'
     | '/reset-password'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/auth'
     | '/learning'
+    | '/materi-umum'
     | '/practice'
     | '/progress'
     | '/reset-password'
@@ -230,6 +242,7 @@ export interface RootRouteChildren {
   AssessmentRoute: typeof AssessmentRouteWithChildren
   AuthRoute: typeof AuthRoute
   LearningRoute: typeof LearningRoute
+  MateriUmumRoute: typeof MateriUmumRoute
   PracticeRoute: typeof PracticeRoute
   ProgressRoute: typeof ProgressRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -275,6 +288,13 @@ declare module '@tanstack/react-router' {
       path: '/learning'
       fullPath: '/learning'
       preLoaderRoute: typeof LearningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/materi-umum': {
+      id: '/materi-umum'
+      path: '/materi-umum'
+      fullPath: '/materi-umum'
+      preLoaderRoute: typeof MateriUmumRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/practice': {
@@ -397,6 +417,7 @@ const rootRouteChildren: RootRouteChildren = {
   AssessmentRoute: AssessmentRouteWithChildren,
   AuthRoute: AuthRoute,
   LearningRoute: LearningRoute,
+  MateriUmumRoute: MateriUmumRoute,
   PracticeRoute: PracticeRoute,
   ProgressRoute: ProgressRoute,
   ResetPasswordRoute: ResetPasswordRoute,
